@@ -27,7 +27,7 @@
         let pkgs = pkgsFor system;
         in {
           default = pkgs.mkShell {
-            packages = [ pkgs.lean ];
+            packages = [ pkgs.lean pkgs.mystmd pkgs.nodejs ];
           };
         });
     };

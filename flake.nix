@@ -1,0 +1,5 @@
+{
+  description = "vtdo";
+
+  outputs = { self }: { };
+}

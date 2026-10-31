@@ -1,0 +1,237 @@
+# Heartpunk semantic extraction convergence outline
+
+## Argument at a glance
+
+1. **Objects:** [D01](#d01-semantic-cases) cases/domain/observer; [D02](#d02-correctness) correctness relation; [D03](#d03-the-cumulative-process) accepted-model process; [D04](#d04-executable-obligations) faithful executable checks.
+2. **Assume:** [A01](#a01-monotonic-retention) retain correctness; [A02](#a02-fair-discovery) fairly discover errors; [A03](#a03-eventual-repair) eventually repair them; [A04](#a04-faithful-comparison) compare faithfully.
+3. **Therefore:** [T01](#t01-every-individual-case-stabilizes-correctly) each case stabilizes correctly almost surely.
+   - **Countable ceiling:** [T02](#t02-simultaneous-almost-sure-pointwise-convergence) almost-sure pointwise convergence.
+   - **Finite ceiling:** [T02F](#t02f-almost-sure-finite-time-convergence-on-finite-domains) almost-sure finite-time exactness; exhaustive checking certifies it.
+   - **Distributional consequence:** [T03](#t03-distributional-error-converges-to-zero) strong risk consistency: fixed-distribution error → 0 almost surely.
+4. **Finite-testing floor:** [T04](#t04-frozen-model-validation) frozen candidate + fresh iid samples → PAC-style bound; [T05](#t05-repeated-validation-and-conjunctive-assurance) budget repeated validation and compose conjunct bounds.
+5. **Extraction obligations:** [S01](#s01-observation-and-representation-adequacy) representations/observations; [S02](#s02-local-semantic-correspondence) local transitions/templates; [S03](#s03-composition) local → whole-execution correspondence; [S04](#s04-harness-fidelity-and-reproducibility) Lean/Hegel/Python checking, shrinking, replay.
+6. **[Evidence/SDLC](#6-make-every-claim-an-actionable-record):** claim IDs + assumptions + proved/tested/assumed/open status + pinned evidence → OSLC/PROV graph.
+7. **[Work](#7-implementation-task-list):** formalize claims; establish process assumptions; integrate harness; enumerate finite domains; isolate repair candidates; gate acceptance; review; retain evidence. Reuse for kernel bridges/client workloads.
+
+**Per obligation:** choose its domain and ceiling; prove composition. Finite local semantics need not mean finite histories. Conditions are part of the claim.
+
+**Purpose:** turn the architecture into named claims, conditional theorems, and a task list that can become Lean declarations, executable properties, and evidence records.
+
+**Central claim:** the assurance ceiling is determined **per obligation**. For finite semantic domains, fair discovery, eventual repair, and monotonic retention give almost-sure finite-time convergence to exact correctness; complete faithful checking supplies a proof by exhaustion. For countably infinite domains, the corresponding result is almost-sure pointwise convergence. Under a fixed distribution, disagreement tends to zero. These claims fit into one conditional proof architecture without declaring every sampling domain finite.
+
+This is an outline to formalize, not a claim that the implementation or the learning-process obligations are already proved. The conditions constitute the theorem's meaning: target behavior, observations, admissible cases, and the correction process are explicit parts of the statement.
+
+## Floor and ceiling
+
+- **Finite-testing floor:** fresh samples give a PAC-style error bound for a frozen candidate under a specified distribution.
+- **Exact finite-domain ceiling:** all cases of an exhaustible obligation become correct after an almost-surely finite number of correction steps. Complete, faithful checking proves that obligation exactly.
+- **Countable-domain ceiling:** every case eventually becomes permanently correct almost surely, without necessarily sharing a finite stabilization time.
+- **Distributional goal:** strong risk consistency, where established, means almost-sure convergence of risk to the target optimum.
+- **Whole executions:** where a composition theorem lifts exact local correspondence to the desired execution relation, arbitrarily long traces need not be enumerated individually.
+
+Probability describes the random discovery and repair process. It does not weaken an exact semantic result into an approximate one. The process theorem and an exhaustive correctness certificate are distinct routes to justified claims about the resulting model.
+
+## 1 Define the objects once
+
+### D01 Semantic cases
+
+Choose `X` separately for each obligation and fix its context, admissibility predicate, and observer.
+
+- **Finite and exhaustible:** bounded value semantics or a fixed finite one-step state/input relation. Include absence of spurious transitions when required. Complete enumeration can support proof by exhaustion.
+- **Countably infinite:** unbounded finite encodings, traces, or histories. These support T01–T03 under the named assumptions, but not T02F solely by countability.
+- **Distributional or other domains:** state the sampling measure and the actual property. Apply finite validation or a separately established convergence theorem with its appropriate domain assumptions.
+
+Concurrency, PRNGs, and clocks can have finite local transition models while their history, scheduling, or statistical properties are different obligations. Exhausting local values does not automatically settle those properties. A composition theorem may establish the required execution claim without enumerating all histories; the obligation's domain and observer decide what must be proved.
+
+### D02 Correctness
+
+Let `M` be the type of candidate implementations or extracted models, and let
+
+`Correct : M → X → Prop`
+
+express agreement with the target semantics for that case and observer. This may be relational rather than equality of internal representations. For nondeterminism, specify whether the obligation is trace inclusion, equality of possible observations, or another relation.
+
+Write `C(m) = {x | Correct m x}` and `E(m) = X \ C(m)`.
+
+### D03 The cumulative process
+
+On a probability space of runs `ω`, let `mₙ(ω)` be the accepted model after step `n`. A step may discover a failure, try a repair, retain the current model, or accept a candidate. Discovery, repair attempts, and acceptance can all be adaptive.
+
+All events and random quantities used below must be measurable. A run includes the human and agent workflow, its scheduling, and recorded evidence; it is not merely a single program's execution.
+
+### D04 Executable obligations
+
+For each executable obligation, define a checker and its intended proposition:
+
+```text
+check     : Model → Case → Result Bool HarnessError
+correct   : Model → Case → Prop
+check_ok  : successful check = true ↔ correct
+```
+
+These are illustrative signatures, not compiled Lean. Harness errors are distinct from semantic counterexamples. Where the full relation is not decidable, expose the executable sub-obligation and its adequacy relation instead of pretending to decide the whole relation.
+
+## 2 State the learning assumptions precisely
+
+### A01 Monotonic retention
+
+Almost surely, for every step:
+
+`C(mₙ) ⊆ C(mₙ₊₁)`.
+
+Once a case is correct, accepted changes keep it correct. This is the assumed monotonicity of semantic improvement, not merely improvement in an aggregate score. Proof preservation, regression retention, and acceptance rules are candidate mechanisms for establishing it; passing a finite regression corpus alone does not establish the universal inclusion.
+
+### A02 Fair discovery
+
+For every fixed case `x`, a run cannot leave `x` incorrect forever without eventually discovering its failure, except on a probability-zero event.
+
+One sufficient construction reserves a fixed positive fraction `α` of trials for independent draws from a fixed full-support distribution `q` on `X`. Then an as-yet uncorrected `x` has conditional discovery chance at least `α q(x) > 0` per exploration opportunity, assuming faithful execution and checking.
+
+This states what “sampleable and fairly sampled” means operationally. A good random-number source supports a sampler; its scheduling and distribution establish fairness. Nonzero probabilities that shrink too quickly are not by themselves the fairness condition.
+
+### A03 Eventual repair
+
+For each discovered, still-incorrect case, an accepted correction occurs after finitely many further steps almost surely. A case corrected incidentally by another repair already satisfies this obligation.
+
+Together, A01 and A03 give the intended progressive meaning of **monotonic model improvement**: failures eventually disappear and stay gone. A03 names the progress component explicitly rather than hiding it inside “monotonic.” It can be justified conditionally by repair expressivity, fair scheduling of pending failures, and a repair-success argument.
+
+### A04 Faithful comparison
+
+Discovery and correction refer to the same `Correct` relation. The observation bridge, checker, and evidence interpretation faithfully implement the chosen obligations. Changes to the target or observer define a new theorem instance with explicit transport obligations.
+
+## 3 Prove the convergence claims
+
+### T01 Every individual case stabilizes correctly
+
+**Assumptions:** A01–A04.
+
+**Claim:** for each `x ∈ X`, with probability one there exists a finite `Nₓ` such that every `n ≥ Nₓ` satisfies `Correct mₙ x`.
+
+**Proof sketch:** if `x` is already correct, retention suffices. Otherwise, either another repair corrects it or fair discovery exposes it. Eventual repair corrects the exposed case. Retention makes that correction permanent. Each assumed failure event has probability zero.
+
+**Lean target:** `case_eventually_always_correct`.
+
+### T02 Simultaneous almost sure pointwise convergence
+
+**Assumptions:** T01 and countability of `X`.
+
+**Claim:** with probability one, *every* case eventually becomes permanently correct:
+
+`Pr[∀ x, ∃ Nₓ, ∀ n ≥ Nₓ, Correct mₙ x] = 1`.
+
+**Proof sketch:** each case has a probability-one stabilization event. A countable intersection of those events still has probability one.
+
+**Lean target:** `all_cases_eventually_always_correct`.
+
+For a countably infinite domain, each case has its own finite stabilization time; T02 alone does not assert a shared finite time. A finite obligation domain strengthens this immediately.
+
+### T02F Almost sure finite time convergence on finite domains
+
+**Assumptions:** T01 and finiteness of `X`.
+
+**Claim:** with probability one, there is a finite step after which the chosen obligation holds exactly over its entire domain:
+
+`Pr[∃ N, ∀ n ≥ N, ∀ x ∈ X, Correct mₙ x] = 1`.
+
+**Proof sketch:** on the probability-one event where every case stabilizes, take `N = max {Nₓ | x ∈ X}`. This maximum is finite because `X` is finite. For empty `X`, take `N = 0`. Every case is correct at every later step. For a complete semantic obligation, this is exact extensional stabilization; different representations of the same correct semantics may still be accepted.
+
+**Lean target:** `finite_domain_eventually_exact`.
+
+**Proof by exhaustion:** enumerate all of `X`, verify enumeration completeness, and use the faithful checker to establish `∀ x ∈ X, Correct m x` for a frozen model. Together with S03, this yields exact correspondence for the selected execution semantics. The process theorem establishes eventual exactness; a complete check or certificate establishes a recognizable stopping condition for a particular model.
+
+### T03 Distributional error converges to zero
+
+Fix any probability distribution `μ` on `X`, and define
+
+`errμ(m) = μ(E(m))`.
+
+**Claim:** on the probability-one event from T02, `errμ(mₙ) → 0`.
+
+**Proof sketch:** A01 makes the error sets decrease. T02 makes their intersection empty. Continuity of a finite measure from above therefore gives `μ(E(mₙ)) → μ(∅) = 0`. Equivalently, bounded convergence applies to the error indicators.
+
+**Lean target:** `disagreement_mass_tends_to_zero`.
+
+**Formal terminology:** this is **strong risk consistency** for disagreement loss with target risk zero. “Strong” means almost-sure risk convergence; it does not mean eventual syntactic freezing of a hypothesis. See [Poggio, Voinea, and Rosasco, section 1.3](https://arxiv.org/pdf/1105.4701) for the distinction between weak and strong consistency. Here the named assumptions establish the zero-risk target; other distributional obligations require their own target and argument.
+
+T03 is the distributional consequence of the process theorem. For a finite obligation domain, T02F is stronger: error becomes exactly zero after a finite stabilization time, almost surely. In the countably infinite generalization, T03 gives convergence of error to zero without a finite exactness conclusion.
+
+## 4 Keep finite validation as a separate theorem
+
+### T04 Frozen model validation
+
+Freeze a candidate `m`. Draw `n` fresh independent cases from a specified `μ`, independent of the information used to choose `m`, and accept only if all faithful checks pass.
+
+For any candidate with `errμ(m) > ε`, the probability of acceptance is at most
+
+`(1 − ε)ⁿ`.
+
+Thus choose
+
+`n ≥ ceil(log(δ) / log(1 − ε))`
+
+for `0 < ε, δ < 1`. The simpler sufficient bound is `n ≥ log(1/δ)/ε`.
+
+**Claim:** this procedure accepts a candidate whose error exceeds `ε` with probability at most `δ`. This is a PAC-style validation guarantee, not a posterior probability assigned to the candidate after observing a pass.
+
+**Lean target:** `zero_failure_validation_bound`.
+
+### T05 Repeated validation and conjunctive assurance
+
+For adaptively selected candidate `k`, use fresh validation samples and a conditional failure budget `δₖ`. If `Σ δₖ ≤ δ`, a union bound limits the probability of any erroneous acceptance in the sequence by `δ`.
+
+For correctness conjuncts, establish how their failures cover end-to-end failure. If an end-to-end failure entails at least one conjunct failure, and each conjunct's error mass is at most `εᵢ` under the appropriate induced distribution, then total error is at most `Σ εᵢ`. Record the distribution mapping rather than combining unrelated percentages.
+
+**Lean targets:** `campaign_confidence_budget`, `conjunctive_error_bound`.
+
+## 5 Connect the theorem to semantic extraction
+
+### S01 Observation and representation adequacy
+
+Define how concrete machine states, Python values, Lean values, and extracted STS configurations correspond. State the observable behavior being preserved, including abnormal outcomes. Prove codec and representation lemmas where possible; test the remaining executable obligations against concrete execution.
+
+### S02 Local semantic correspondence
+
+Name obligations for loading, decoding, instruction-template extraction, operand instantiation, and transition execution. A case includes the relevant context and admissibility conditions. Cached instruction forms are instantiated at binary offsets indexed by the instruction pointer; independently missing forms can be processed in parallel. CFG reconstruction is not a prerequisite imposed by this architecture.
+
+### S03 Composition
+
+State a theorem connecting local correspondence to the selected whole-execution relation. If granularity or representation changes, name the simulation or bisimulation relation and any matching-step convention explicitly. The composition theorem determines which local obligations must be discharged.
+
+### S04 Harness fidelity and reproducibility
+
+Lean owns generators, executable predicates, and checking. Hegel invokes Python through lean.py, then validates and decodes the observations. Each generated case contains the state and nondeterministic choices needed for deterministic replay; shrink attempts reconstruct that state. Pin implementation revisions, native dependencies, and checker versions.
+
+[Hegel's runner](https://github.com/ghuntley/hegel-lean/blob/main/Hegel/Runner.lean) exposes an IO-valued callback; [lean.py](https://github.com/BasisResearch/lean.py) supplies Lean/Python calls and conversions. Their APIs support this design; a combined build and replay test remain integration tasks.
+
+## 6 Make every claim an actionable record
+
+Give each claim a stable ID and record:
+
+- Its statement, domain class (finite/exhaustible, countable, or other), observer, and assumptions.
+- Dependencies and the theorem or executable checker that represents it.
+- Evidence status: **proved**, **tested**, **assumed**, or **open**.
+- Tested revisions, distribution, seeds or replay payloads, and failure corpus.
+- The next action and what would count as discharging the obligation.
+
+A passing non-exhaustive PBT campaign adds finite evidence; it does not relabel a universal obligation as proved. A Lean theorem discharges exactly its statement relative to its assumptions. This permits progressive replacement of assumptions and empirical support without changing the architecture's meaning.
+
+Use [OSLC Automation](https://archive.open-services.net/wiki/automation/OSLC-Automation-Primer/index.html) for plans, requests, and results, and [PROV-O](https://www.w3.org/TR/prov-o/) for derivation and attribution. Add explicit vocabulary for claims, counterexamples, candidate populations, and acceptance decisions. The Turtle graph describes the workflow; adapters implement it for the chosen forge and CI system.
+
+## 7 Implementation task list
+
+- [ ] Define `Case`, `Correct`, admissibility, and the observation relation.
+- [ ] Separate semantic obligations S01–S04 and prove their composition implication.
+- [ ] Encode A01–A04 as named process assumptions, including the progress component.
+- [ ] Formalize T01, T02, T02F, and T03 independently of any specific repair algorithm.
+- [ ] For each finite obligation, define its complete enumeration and completeness proof.
+- [ ] Specify the exhaustive checker or certificate that establishes exactness for a frozen model; connect it to S03.
+- [ ] Formalize T04 and the optional repeated-validation/conjunct budgets in T05.
+- [ ] Build one Lean/Hegel/Python integration test covering failure, shrinking, and replay.
+- [ ] Implement and audit the fair exploration component and pending-repair scheduling.
+- [ ] Define isolated, pinned candidate workspaces and evidence-return interfaces.
+- [ ] Connect counterexample discovery, cheap parallel repair, candidate recombination, and patch minimization to acceptance gates.
+- [ ] Add style and performance objectives after the semantic gates; retain human review and any chosen stronger-model review.
+- [ ] Store claims, tests, proofs, candidates, and decisions in the OSLC/PROV graph.
+- [ ] Instantiate the same obligations for kernel snapshot bridges and client workload traces when those projects are taken up.
+
+The result is a conditional proof architecture with an obligation-specific ceiling: exact finite-domain convergence and proof by exhaustion, countable-domain pointwise convergence, and distributional assurance where established. The named obligations form the task list for assembling an exact conditional argument for the overall system.

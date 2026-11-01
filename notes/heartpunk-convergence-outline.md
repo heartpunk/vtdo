@@ -320,13 +320,36 @@ Lean targets: [S01–S04](#lean-s01-s04).
 
 #### Bounded observer calibration
 
-[ObserverSketch.lean](../Convergence/ObserverSketch.lean) separates preservation of native execution from faithful capture of instrumented execution. It records a fixed instruction cap, distinguishes cap exhaustion from program outcomes, and makes the admitted platform/environment cases and observation projection explicit. The same projection applies at every boundary and must preserve the distinctions required by extraction.
+[ObserverSketch.lean](../Convergence/ObserverSketch.lean) separates preservation of native execution from faithful capture of instrumented execution. `CappedCase` records the instruction cap and whether attempted or retired instructions consume it; `WithinCap` checks the numeric boundary. The concrete ISA instance must connect that counter to its architectural events, including repeated instructions. Cap exhaustion, native outcomes (including admitted faults), and collector rejection are distinct. A cap bounds the execution window; finiteness of the complete case domain still requires a separate enumeration.
 
-The evolving process includes the collector and its harness. The sketch derives eventual per-case faithful comparison from eventual permanent noninterference and capture fidelity. Connecting that result to T01 requires discovery and repair after arbitrary restart times or on a faithful suffix: an early false pass must not permanently retire an incorrect case. This is an integration target; the current A04 and convergence theorem remain unchanged. The sketch has not yet been typechecked.
+`CaptureResult` and `compareCapture` preserve rejection as an error rather than a semantic mismatch. `BoundedCaptureLaws` specifies window validity and capture fidelity for successfully returned observations, without requiring that every attempt succeed. `accepted_check_iff` connects a successful Boolean comparison to the calibrated semantic claim. Sound rejection alone does not establish learning progress: the discovery process must still obtain usable observations or otherwise expose persistent failures.
+
+`ObserverScope` fixes admitted platform/environment cases and the observation projection. `ObservationAdequacy` separately requires that projected equality characterize an independently supplied semantic relation; choosing a weak projection cannot silently weaken the extraction goal. `scoped_comparison_characterizes` derives the intended comparison iff that relation, conditional on adequacy and calibration. The concrete instances of these laws remain open.
+
+```{literalinclude} ../Convergence/ObserverSketch.lean
+:language: lean
+:filename: Convergence/ObserverSketch.lean
+:start-at: structure ObservationAdequacy
+:end-before: /-- Once a capture returns
+```
+
+The evolving process includes the collector and its harness. The sketch derives eventual per-case faithful comparison from eventual permanent noninterference and capture fidelity. Connecting that result to T01 requires discovery and repair after arbitrary restart times or on a faithful suffix: an early false pass must not permanently retire an incorrect case. This is an integration target; the current A04 and convergence theorem remain unchanged. The sketch and spine typecheck with Lean 4.34.0; this verifies the conditional declarations, not the native or collector instances.
 
 Bruening, Zhao, and Amarasinghe's [*Transparent Dynamic Instrumentation* (VEE 2012)](https://www.burningcutlery.com/derek/docs/transparency-VEE12.pdf), available in Zotero as `TLZJ223H`, motivates this scope explicitly: application context reconstruction, shared library/resource state, and scheduling effects can affect transparency even in short executions. The deterministic sketch places replay choices in the case; correspondence of unpaired nondeterministic executions requires an explicit relation rather than matching incidental schedules. These are dimensions for the agreed bounded observer PBTs; the paper is not a proof of today's collector.
 
 The testing design retains uninstrumented single-instruction cases, native pairs against sequential/composed summaries, and size-biased bounded programs with transition/prefix comparisons. Observer PBTs calibrate their capture machinery; semantic-adequacy findings can require new representations, capabilities, or finer predicates. Existing DynamoRIO [state comparison](https://dynamorio.org/page_drstatecmp.html) and [trace invariant checks](https://dynamorio.org/sec_drcachesim_tools.html) can contribute scoped executable checks.
+
+The breadth-first review of the newly added DynamoRIO papers suggests the following case dimensions. They refine the same observer contracts and can have short witnesses; platform assurance choices determine when each enters the admitted domain.
+
+| Case dimension | Concrete observer obligation | Literature motivation |
+| --- | --- | --- |
+| OS boundary effects | Observe or correctly model kernel-caused memory changes and syscall outcomes; user-space instruction events alone need not contain them. | [Dr. Memory, §III](https://doi.org/10.1109/CGO.2011.5764689). |
+| Exceptional control transfer | Reconstruct application state and continuation at faults, callbacks, and admitted interrupts. | *Comprehensive Kernel Instrumentation via Dynamic Binary Translation* (Zotero `IJSLBD9I`); [Windows dynamic-optimization framework](https://www.burningcutlery.com/derek/docs/win32-FDDO.pdf). |
+| Code and mapping lifecycle | Preserve code identity through admitted replacement, unloading, remapping, address reuse, and warm-cache histories. | [Code-cache consistency](https://doi.org/10.1109/CGO.2005.19); [JIT translation](https://doi.org/10.1109/CGO.2015.7054188). |
+| Capture and reconstruction lifecycle | Match the selected complete-window contract through buffering, decoding, return/fault/cap boundaries, and any reconstruction. Sampled modes require their own explicitly narrower contract. | [DEP](https://doi.org/10.1145/1152154.1152180), PiPA (Zotero `H8MG2HFU`), [Instant Profiling](https://doi.org/10.1109/CGO.2013.6494982). |
+| Address-space layout | Preserve observations across relevant mapping boundaries and conflicts with observer-owned memory. | [Umbra](https://doi.org/10.1145/1772954.1772960); *Efficient Memory Shadowing for 64-bit Architectures* (Zotero `2NFIRWQG`). |
+
+*Helium*, §5 (Zotero `QCBV5R8L`), illustrates semantic-adequacy limits caused by branch-coverage, computation-shape, and affine-index assumptions. Such findings can require richer representations or new PBT families. Historical papers motivate these obligations; they do not establish defects in the current collector or discharge its contracts.
 
 (lean-s01-s04)=
 #### Lean open-obligation record S01–S04

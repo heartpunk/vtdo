@@ -4,6 +4,7 @@ project:
   title: vtdo
   toc:
     - file: notes/heartpunk-convergence-outline.md
+    - file: notes/native-pbt-obligation-map.md
 
 site:
   template: book-theme

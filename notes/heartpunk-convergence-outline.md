@@ -294,6 +294,8 @@ For correctness conjuncts, establish how their failures cover end-to-end failure
 
 ## 5 Connect the theorem to semantic extraction
 
+The [tentative native PBT obligation map](native-pbt-obligation-map.md) connects the intended test families to WRUH's existing bisimulation proof, AYXG's composition laws, and the observer sketch. It records x86-64 Linux userspace as the first qualification target and identifies the suffix-progress theorem needed when the observer improves during learning.
+
 (s01-observation-and-representation-adequacy)=
 ### S01 Observation and representation adequacy
 

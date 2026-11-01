@@ -318,6 +318,16 @@ Lean owns generators, executable predicates, and checking. Hegel invokes Python 
 
 Lean targets: [S01–S04](#lean-s01-s04).
 
+#### Bounded observer calibration
+
+[ObserverSketch.lean](../Convergence/ObserverSketch.lean) separates preservation of native execution from faithful capture of instrumented execution. It records a fixed instruction cap, distinguishes cap exhaustion from program outcomes, and makes the admitted platform/environment cases and observation projection explicit. The same projection applies at every boundary and must preserve the distinctions required by extraction.
+
+The evolving process includes the collector and its harness. The sketch derives eventual per-case faithful comparison from eventual permanent noninterference and capture fidelity. Connecting that result to T01 requires discovery and repair after arbitrary restart times or on a faithful suffix: an early false pass must not permanently retire an incorrect case. This is an integration target; the current A04 and convergence theorem remain unchanged. The sketch has not yet been typechecked.
+
+Bruening, Zhao, and Amarasinghe's [*Transparent Dynamic Instrumentation* (VEE 2012)](https://www.burningcutlery.com/derek/docs/transparency-VEE12.pdf), available in Zotero as `TLZJ223H`, motivates this scope explicitly: application context reconstruction, shared library/resource state, and scheduling effects can affect transparency even in short executions. The deterministic sketch places replay choices in the case; correspondence of unpaired nondeterministic executions requires an explicit relation rather than matching incidental schedules. These are dimensions for the agreed bounded observer PBTs; the paper is not a proof of today's collector.
+
+The testing design retains uninstrumented single-instruction cases, native pairs against sequential/composed summaries, and size-biased bounded programs with transition/prefix comparisons. Observer PBTs calibrate their capture machinery; semantic-adequacy findings can require new representations, capabilities, or finer predicates. Existing DynamoRIO [state comparison](https://dynamorio.org/page_drstatecmp.html) and [trace invariant checks](https://dynamorio.org/sec_drcachesim_tools.html) can contribute scoped executable checks.
+
 (lean-s01-s04)=
 #### Lean open-obligation record S01–S04
 

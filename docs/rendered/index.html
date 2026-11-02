@@ -1,0 +1,362 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Convergence outline - VTDO</title><style>
+
+@page { size: A4; margin: 17mm 17mm 18mm; @bottom-center { content: counter(page); color: #777; font-size: 8pt; } }
+* { box-sizing: border-box; }
+body { max-width: 980px; margin: 0 auto; padding: 28px 36px 55px; font: 15px/1.55 Arial, ArialUnicode, sans-serif; color: #252735; background: #fff; }
+nav { border-bottom: 1px solid #ddd; padding-bottom: 14px; margin-bottom: 32px; font-size: .92em; }
+nav a { margin-right: 18px; }
+a { color: #315d9e; text-decoration: none; overflow-wrap: anywhere; }
+a:hover { text-decoration: underline; }
+h1, h2, h3, h4 { color: #292c40; line-height: 1.22; break-after: avoid; }
+h1 { font-size: 1.8em; margin: 0 0 1em; }
+h2 { font-size: 1.4em; margin: 1.6em 0 .55em; border-bottom: 1px solid #ddd; padding-bottom: .3em; }
+h3 { font-size: 1.18em; margin: 1.25em 0 .5em; }
+h4 { font-size: 1.04em; margin: 1.1em 0 .45em; }
+p { margin: .65em 0; }
+li > p { margin: .25em 0; }
+pre { display: block; background: #f4f5f8 !important; border: 1px solid #e1e3ea; border-radius: 4px; padding: 11px !important; margin: .6em 0 1.1em !important; white-space: pre-wrap; overflow-wrap: anywhere; word-wrap: break-word; font: 12px/1.35 'Andale Mono', 'Courier New', ArialUnicode, monospace; }
+pre code { white-space: pre-wrap !important; overflow-wrap: anywhere; font: inherit; }
+code:not(pre code) { font-family: 'Andale Mono', 'Courier New', ArialUnicode, monospace; font-size: .9em; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: .88em; table-layout: fixed; }
+th, td { border: 1px solid #d5d8e0; padding: 7px; vertical-align: top; overflow-wrap: anywhere; }
+th { background: #f0f2f6; text-align: left; }
+tr { break-inside: avoid; }
+blockquote { border-left: 3px solid #ccd3e0; margin-left: 0; padding-left: 1em; }
+.myst-bibliography { font-size: .9em; }
+@media print { body { max-width: none; margin: 0; padding: 0; font-size: 9pt; } nav { display: none; } h1 { font-size: 19pt; } h2 { font-size: 14pt; } h3 { font-size: 11.5pt; } pre { font-size: 7.1pt; line-height: 1.28; } table { font-size: 7.2pt; } article + article { break-before: page; } }
+</style></head><body><nav><strong>VTDO</strong> &nbsp; <a href="index.html">Convergence outline</a><a href="native-pbt-obligation-map.html">Native PBT obligation map</a></nav><article class="article-grid subgrid-gap col-screen article content"><div class="hidden"></div><div id="skip-to-frontmatter" aria-label="article frontmatter" class="myst-fm-block mb-8 pt-9"><div class="myst-fm-block-header flex items-center mb-5 h-6 text-sm font-light"><div class="flex-grow"></div><div class="myst-fm-block-badges"></div><div class="myst-fm-downloads-dropdown relative flex inline-block mx-1 grow-0" data-headlessui-state=""></div></div><h1 class="myst-fm-block-title mb-0">Heartpunk semantic extraction convergence outline</h1></div><div class="block my-10 lg:sticky lg:z-10 lg:h-0 lg:pt-0 lg:my-0 lg:ml-10 lg:col-margin-right" style="top:60px"></div><div id="skip-to-article"></div><h2 id="argument-at-a-glance" class="relative group"><span class="heading-text">Argument at a glance</span></h2><ol start="1"><li><p><strong>Objects:</strong> <span data-state="closed"><a href="#d01-semantic-cases" class="hover-link">D01</a></span> cases/domain/observer; <span data-state="closed"><a href="#d02-correctness" class="hover-link">D02</a></span> correctness relation; <span data-state="closed"><a href="#d03-the-cumulative-process" class="hover-link">D03</a></span> accepted-model process; <span data-state="closed"><a href="#d04-executable-obligations" class="hover-link">D04</a></span> faithful executable checks.</p></li><li><p><strong>Assume:</strong> <span data-state="closed"><a href="#a01-monotonic-retention" class="hover-link">A01</a></span> retain correctness; <span data-state="closed"><a href="#a02-fair-discovery" class="hover-link">A02</a></span> fairly discover errors; <span data-state="closed"><a href="#a03-eventual-repair" class="hover-link">A03</a></span> eventually repair them; <span data-state="closed"><a href="#a04-faithful-comparison" class="hover-link">A04</a></span> compare faithfully.</p></li><li><p><strong>Therefore:</strong> <span data-state="closed"><a href="#t01-every-individual-case-stabilizes-correctly" class="hover-link">T01</a></span> each case stabilizes correctly almost surely.</p><ul><li><p><strong>Countable ceiling:</strong> <span data-state="closed"><a href="#t02-simultaneous-almost-sure-pointwise-convergence" class="hover-link">T02</a></span> almost-sure pointwise convergence.</p></li><li><p><strong>Finite ceiling:</strong> <span data-state="closed"><a href="#t02f-almost-sure-finite-time-convergence-on-finite-domains" class="hover-link">T02F</a></span> almost-sure finite-time exactness; exhaustive checking certifies it.</p></li><li><p><strong>Distributional consequence:</strong> <span data-state="closed"><a href="#t03-distributional-error-converges-to-zero" class="hover-link">T03</a></span> strong risk consistency: fixed-distribution error → 0 almost surely.</p></li></ul></li><li><p><strong>Finite-testing floor:</strong> <span data-state="closed"><a href="#t04-frozen-model-validation" class="hover-link">T04</a></span> frozen candidate + fresh iid samples → PAC-style bound; <span data-state="closed"><a href="#t05-repeated-validation-and-conjunctive-assurance" class="hover-link">T05</a></span> budget repeated validation and compose conjunct bounds.</p></li><li><p><strong>Extraction obligations:</strong> <span data-state="closed"><a href="#s01-observation-and-representation-adequacy" class="hover-link">S01</a></span> representations/observations; <span data-state="closed"><a href="#s02-local-semantic-correspondence" class="hover-link">S02</a></span> local transitions/templates; <span data-state="closed"><a href="#s03-composition" class="hover-link">S03</a></span> local → whole-execution correspondence; <span data-state="closed"><a href="#s04-harness-fidelity-and-reproducibility" class="hover-link">S04</a></span> Lean/Hegel/Python checking, shrinking, replay.</p></li><li><p><strong><span data-state="closed"><a href="#id-6-make-every-claim-an-actionable-record" class="hover-link">Evidence/SDLC</a></span>:</strong> claim IDs + assumptions + proved/tested/assumed/open status + pinned evidence → OSLC/PROV graph.</p></li><li><p><strong><span data-state="closed"><a href="#id-7-implementation-task-list" class="hover-link">Work</a></span>:</strong> formalize claims; establish process assumptions; integrate harness; enumerate finite domains; isolate repair candidates; gate acceptance; review; retain evidence. Reuse for kernel bridges/client workloads.</p></li></ol><p><strong>Executable Lean core:</strong> <span data-state="closed"><a href="#lean-argument-spine" class="hover-link">A01–A04 → T01 → T02/T02F → T03</a></span>. The code is included directly from <code>Convergence/Spine.lean</code>; the detailed excerpts below are the same source, not copied snippets.</p><h2 id="lean-argument-spine" class="relative group"><span class="heading-text">Lean argument spine</span></h2><p>This is a conditional theorem: A01–A04 imply T01; a countable enumeration adds T02; finite enumeration gives the separate T02F branch; and T02 plus continuity from above gives T03.</p><div class="relative myst-code group not-prose my-5 text-sm shadow hover:shadow-md dark:shadow-2xl bg-stone-200/10"><div class="flex flex-row pl-2 bg-myst-bg-secondary border-b border-myst-border"><div class="self-center p-2 text-sm leading-3 myst-code-filename-title prose text-myst-text-secondary">Convergence/Spine.lean</div></div><div aria-label="code block content" class="block overflow-auto p-3 myst-code-body hljs"><pre style="background-color:#fff;padding:0;margin:0;background:transparent"><code class="language-text" style="white-space:pre">/-- Compact conditional proof spine: A01-A04 imply T01; countability gives
+T02, finiteness gives T02F, and T02 plus measure continuity gives T03.
+T04/T05 and S01-S04 remain separate open targets. -/
+theorem convergence_argument_spine
+    (P : Process)
+    (countable : CountableCaseEnumeration P.Case)
+    (hA01 : A01MonotonicRetention P)
+    (hA02 : A02FairDiscovery P)
+    (hA03 : A03EventualRepair P)
+    (hA04 : A04FaithfulComparison P) :
+    T01CasewiseStabilization P ∧
+    T02CountablePointwiseConvergence P ∧
+    (∀ finiteCases : FiniteCaseEnumeration P.Case,
+      T02FFiniteTimeExactness P) ∧
+    (∀ measure : DistributionalMeasure P.Case,
+      T03StrongRiskConsistency P measure) := by
+  have hT01 := case_eventually_always_correct P hA01 hA02 hA03 hA04
+  have hT02 := all_cases_eventually_always_correct P countable hT01
+  refine ⟨hT01, hT02, ?_, ?_⟩
+  · intro finiteCases
+    exact finite_domain_eventually_exact P finiteCases hT01
+  · intro measure
+    exact disagreement_mass_tends_to_zero P measure hA01 hT02</code></pre></div></div><p>The finite-domain branch from T01 is:</p><div class="relative myst-code group not-prose my-5 text-sm shadow hover:shadow-md dark:shadow-2xl bg-stone-200/10"><div class="flex flex-row pl-2 bg-myst-bg-secondary border-b border-myst-border"><div class="self-center p-2 text-sm leading-3 myst-code-filename-title prose text-myst-text-secondary">Convergence/Spine.lean</div></div><div aria-label="code block content" class="block overflow-auto p-3 myst-code-body hljs"><pre style="background-color:#fff;padding:0;margin:0;background:transparent"><code class="language-text" style="white-space:pre">structure FiniteCaseEnumeration (Case : Type w) where
+  cases : List Case
+  covers : ∀ x, x ∈ cases
+
+/-- T02F: the whole finite obligation is permanently correct after one
+almost-surely finite common step. -/
+def T02FFiniteTimeExactness (P : Process) : Prop :=
+  P.probability.AlmostSure (fun ω =&gt;
+    ∃ N, ∀ k x, P.correct (P.modelAt ω (N + k)) x)
+
+private theorem finite_list_has_common_tail
+    (P : Process) (ω : P.Run) (cases : List P.Case)
+    (hStable : ∀ x, x ∈ cases → EventuallyCorrect ω x) :
+    ∃ N, ∀ k x, x ∈ cases →
+      P.correct (P.modelAt ω (N + k)) x := by
+  induction cases with
+  | nil =&gt;
+      exact ⟨0, by simp⟩
+  | cons head tail ih =&gt;
+      obtain ⟨NHead, hHead⟩ := hStable head (by simp)
+      have hTail : ∀ x, x ∈ tail → EventuallyCorrect ω x := by
+        intro x hx
+        exact hStable x (by simp [hx])
+      obtain ⟨NTail, hTailStable⟩ := ih hTail
+      refine ⟨NHead + NTail, ?_⟩
+      intro k x hx
+      simp only [List.mem_cons] at hx
+      rcases hx with hxHead | hxTail
+      · subst x
+        have h := hHead (NTail + k)
+        simpa [Nat.add_assoc] using h
+      · have h := hTailStable (NHead + k) x hxTail
+        simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using h
+
+/-- T02F follows from T01 by intersecting finitely many probability-one
+events and taking a common tail bound for the finite case list. -/
+theorem finite_domain_eventually_exact
+    (P : Process) (enumeration : FiniteCaseEnumeration P.Case)
+    (hT01 : T01CasewiseStabilization P) :
+    T02FFiniteTimeExactness P := by
+  have hListed : P.probability.AlmostSure (fun ω =&gt;
+      ∀ x, x ∈ enumeration.cases → EventuallyCorrect ω x) :=
+    P.probability.finite_list_intersection enumeration.cases
+      (fun x ω =&gt; EventuallyCorrect ω x)
+      (fun x _ =&gt; hT01 x)
+  apply P.probability.monotone
+    (p := fun ω =&gt;
+      ∀ x, x ∈ enumeration.cases → EventuallyCorrect ω x)
+  · intro ω hAll
+    obtain ⟨N, hCommon⟩ := finite_list_has_common_tail
+      P ω enumeration.cases (fun x hx =&gt; hAll x hx)
+    refine ⟨N, ?_⟩
+    intro k x
+    exact hCommon k x (enumeration.covers x)
+  · exact hListed</code></pre></div></div><p>This file typechecks against explicit probability-one and measure-continuity interfaces. Those interfaces have no concrete probability-measure instance here. T04/T05 and S01–S04 are named open targets, not claimed proofs.</p><p><strong>Per obligation:</strong> choose its domain and ceiling; prove composition. Finite local semantics need not mean finite histories. Conditions are part of the claim.</p><p><strong>Purpose:</strong> turn the architecture into named claims, conditional theorems, and a task list that can become Lean declarations, executable properties, and evidence records.</p><p><strong>Central claim:</strong> the assurance ceiling is determined <strong>per obligation</strong>. For finite semantic domains, fair discovery, eventual repair, and monotonic retention give almost-sure finite-time convergence to exact correctness; complete faithful checking supplies a proof by exhaustion. For countably infinite domains, the corresponding result is almost-sure pointwise convergence. Under a fixed distribution, disagreement tends to zero. These claims fit into one conditional proof architecture without declaring every sampling domain finite.</p><p>This is an outline to formalize, not a claim that the implementation or the learning-process obligations are already proved. The conditions constitute the theorem’s meaning: target behavior, observations, admissible cases, and the correction process are explicit parts of the statement.</p><h2 id="floor-and-ceiling" class="relative group"><span class="heading-text">Floor and ceiling</span></h2><ul><li><p><strong>Finite-testing floor:</strong> fresh samples give a PAC-style error bound for a frozen candidate under a specified distribution.</p></li><li><p><strong>Exact finite-domain ceiling:</strong> all cases of an exhaustible obligation become correct after an almost-surely finite number of correction steps. Complete, faithful checking proves that obligation exactly.</p></li><li><p><strong>Countable-domain ceiling:</strong> every case eventually becomes permanently correct almost surely, without necessarily sharing a finite stabilization time.</p></li><li><p><strong>Distributional goal:</strong> strong risk consistency, where established, means almost-sure convergence of risk to the target optimum.</p></li><li><p><strong>Whole executions:</strong> where a composition theorem lifts exact local correspondence to the desired execution relation, arbitrarily long traces need not be enumerated individually.</p></li></ul><p>Probability describes the random discovery and repair process. It does not weaken an exact semantic result into an approximate one. The process theorem and an exhaustive correctness certificate are distinct routes to justified claims about the resulting model.</p><h2 id="id-1-define-the-objects-once" class="relative group"><span class="heading-text">1 Define the objects once</span></h2><h3 id="d01-semantic-cases" class="relative group"><span class="heading-text">D01 Semantic cases</span></h3><p>Choose <code>X</code> separately for each obligation and fix its context, admissibility predicate, and observer.</p><p>Lean detail: <span data-state="closed"><a href="#lean-d01-d04" class="hover-link">D01–D04 declarations</a></span>.</p><ul><li><p><strong>Finite and exhaustible:</strong> bounded value semantics or a fixed finite one-step state/input relation. Include absence of spurious transitions when required. Complete enumeration can support proof by exhaustion.</p></li><li><p><strong>Countably infinite:</strong> unbounded finite encodings, traces, or histories. These support T01–T03 under the named assumptions, but not T02F solely by countability.</p></li><li><p><strong>Distributional or other domains:</strong> state the sampling measure and the actual property. Apply finite validation or a separately established convergence theorem with its appropriate domain assumptions.</p></li></ul><p>Concurrency, PRNGs, and clocks can have finite local transition models while their history, scheduling, or statistical properties are different obligations. Exhausting local values does not automatically settle those properties. A composition theorem may establish the required execution claim without enumerating all histories; the obligation’s domain and observer decide what must be proved.</p><h3 id="d02-correctness" class="relative group"><span class="heading-text">D02 Correctness</span></h3><p>Let <code>M</code> be the type of candidate implementations or extracted models, and let</p><p><code>Correct : M → X → Prop</code></p><p>express agreement with the target semantics for that case and observer. This may be relational rather than equality of internal representations. For nondeterminism, specify whether the obligation is trace inclusion, equality of possible observations, or another relation.</p><p>Write <code>C(m) = {x | Correct m x}</code> and <code>E(m) = X \ C(m)</code>.</p><p>Lean detail: <span data-state="closed"><a href="#lean-d01-d04" class="hover-link">D01–D04 declarations</a></span>.</p><h3 id="d03-the-cumulative-process" class="relative group"><span class="heading-text">D03 The cumulative process</span></h3><p>On a probability space of runs <code>ω</code>, let <code>mₙ(ω)</code> be the accepted model after step <code>n</code>. A step may discover a failure, try a repair, retain the current model, or accept a candidate. Discovery, repair attempts, and acceptance can all be adaptive.</p><p>All events and random quantities used below must be measurable. A run includes the human and agent workflow, its scheduling, and recorded evidence; it is not merely a single program’s execution.</p><p>Lean detail: <span data-state="closed"><a href="#lean-d01-d04" class="hover-link">D01–D04 declarations</a></span>.</p><h3 id="d04-executable-obligations" class="relative group"><span class="heading-text">D04 Executable obligations</span></h3><p>For each executable obligation, define a checker and its intended proposition:</p><div class="relative myst-code group not-prose my-5 text-sm shadow hover:shadow-md dark:shadow-2xl bg-stone-200/10"><div aria-label="code block content" class="block overflow-auto p-3 myst-code-body hljs"><pre style="background-color:#fff;padding:0;margin:0;background:transparent"><code class="language-text" style="white-space:pre">check     : Model → Case → Result Bool HarnessError
+correct   : Model → Case → Prop
+check_ok  : successful check = true ↔ correct</code></pre></div></div><p>This pseudo-signature describes the intended checker contract; the adjacent Lean source defines the executable checker interface. Harness errors are distinct from semantic counterexamples. Where the full relation is not decidable, expose the executable sub-obligation and its adequacy relation instead of pretending to decide the whole relation.</p><h4 id="lean-d01-d04" class="relative group"><span class="heading-text">Lean declarations D01–D04</span></h4><div class="relative myst-code group not-prose my-5 text-sm shadow hover:shadow-md dark:shadow-2xl bg-stone-200/10"><div class="flex flex-row pl-2 bg-myst-bg-secondary border-b border-myst-border"><div class="self-center p-2 text-sm leading-3 myst-code-filename-title prose text-myst-text-secondary">Convergence/Spine.lean</div></div><div aria-label="code block content" class="block overflow-auto p-3 myst-code-body hljs"><pre style="background-color:#fff;padding:0;margin:0;background:transparent"><code class="language-text" style="white-space:pre">/-- D01-D03: probability-one events and the closure laws used by the spine.
+
+An instance should be supplied by the chosen probability development. -/
+structure ProbabilityOneLaws (Run : Type u) where
+  AlmostSure : (Run → Prop) → Prop
+  monotone :
+    ∀ {p q : Run → Prop},
+      (∀ ω, p ω → q ω) → AlmostSure p → AlmostSure q
+  and_events :
+    ∀ {p q : Run → Prop},
+      AlmostSure p → AlmostSure q →
+      AlmostSure (fun ω =&gt; p ω ∧ q ω)
+  countable_intersection :
+    ∀ (events : Nat → Run → Prop),
+      (∀ n, AlmostSure (events n)) →
+      AlmostSure (fun ω =&gt; ∀ n, events n ω)
+  finite_list_intersection :
+    ∀ {Index : Type v} (indices : List Index)
+      (event : Index → Run → Prop),
+      (∀ x, x ∈ indices → AlmostSure (event x)) →
+      AlmostSure (fun ω =&gt; ∀ x, x ∈ indices → event x ω)
+
+/-- D01-D03: one process, with target correctness kept separate from the
+operational observation used by discovery and repair. -/
+structure Process where
+  Run : Type u
+  Model : Type v
+  Case : Type w
+  probability : ProbabilityOneLaws.{u, w} Run
+  correct : Model → Case → Prop
+  observedCorrect : Model → Case → Prop
+  modelAt : Run → Nat → Model
+  discovered : Run → Nat → Case → Prop
+
+/-- A case is permanently correct from some point onward (tail-index form). -/
+def EventuallyCorrect {P : Process} (ω : P.Run) (x : P.Case) : Prop :=
+  ∃ N, ∀ k, P.correct (P.modelAt ω (N + k)) x
+
+/-- D04: the executable checker agrees with the operational observation. -/
+structure ExecutableChecker (P : Process) where
+  check : P.Model → P.Case → Bool
+  check_ok : ∀ model x, check model x = true ↔ P.observedCorrect model x</code></pre></div></div><h2 id="id-2-state-the-learning-assumptions-precisely" class="relative group"><span class="heading-text">2 State the learning assumptions precisely</span></h2><h3 id="a01-monotonic-retention" class="relative group"><span class="heading-text">A01 Monotonic retention</span></h3><p>Almost surely, for every step:</p><p><code>C(mₙ) ⊆ C(mₙ₊₁)</code>.</p><p>Once a case is correct, accepted changes keep it correct. This is the assumed monotonicity of semantic improvement, not merely improvement in an aggregate score. Proof preservation, regression retention, and acceptance rules are candidate mechanisms for establishing it; passing a finite regression corpus alone does not establish the universal inclusion.</p><p>Lean detail: <span data-state="closed"><a href="#lean-a01-a04" class="hover-link">A01–A04 declarations</a></span>.</p><h3 id="a02-fair-discovery" class="relative group"><span class="heading-text">A02 Fair discovery</span></h3><p>For every fixed case <code>x</code>, a run cannot leave <code>x</code> incorrect forever without eventually discovering its failure, except on a probability-zero event.</p><p>One sufficient construction reserves a fixed positive fraction <code>α</code> of trials for independent draws from a fixed full-support distribution <code>q</code> on <code>X</code>. Then an as-yet uncorrected <code>x</code> has conditional discovery chance at least <code>α q(x) &gt; 0</code> per exploration opportunity, assuming faithful execution and checking.</p><p>This states what “sampleable and fairly sampled” means operationally. A good random-number source supports a sampler; its scheduling and distribution establish fairness. Nonzero probabilities that shrink too quickly are not by themselves the fairness condition.</p><p>Lean detail: <span data-state="closed"><a href="#lean-a01-a04" class="hover-link">A01–A04 declarations</a></span>.</p><h3 id="a03-eventual-repair" class="relative group"><span class="heading-text">A03 Eventual repair</span></h3><p>For each discovered, still-incorrect case, an accepted correction occurs after finitely many further steps almost surely. A case corrected incidentally by another repair already satisfies this obligation.</p><p>Together, A01 and A03 give the intended progressive meaning of <strong>monotonic model improvement</strong>: failures eventually disappear and stay gone. A03 names the progress component explicitly rather than hiding it inside “monotonic.” It can be justified conditionally by repair expressivity, fair scheduling of pending failures, and a repair-success argument.</p><p>Lean detail: <span data-state="closed"><a href="#lean-a01-a04" class="hover-link">A01–A04 declarations</a></span>.</p><h3 id="a04-faithful-comparison" class="relative group"><span class="heading-text">A04 Faithful comparison</span></h3><p>Discovery and correction refer to the same <code>Correct</code> relation. The observation bridge, checker, and evidence interpretation faithfully implement the chosen obligations. Changes to the target or observer define a new theorem instance with explicit transport obligations.</p><h4 id="lean-a01-a04" class="relative group"><span class="heading-text">Lean assumptions A01–A04</span></h4><div class="relative myst-code group not-prose my-5 text-sm shadow hover:shadow-md dark:shadow-2xl bg-stone-200/10"><div class="flex flex-row pl-2 bg-myst-bg-secondary border-b border-myst-border"><div class="self-center p-2 text-sm leading-3 myst-code-filename-title prose text-myst-text-secondary">Convergence/Spine.lean</div></div><div aria-label="code block content" class="block overflow-auto p-3 myst-code-body hljs"><pre style="background-color:#fff;padding:0;margin:0;background:transparent"><code class="language-text" style="white-space:pre">/-- A01: correctness is retained by each accepted transition, almost surely. -/
+def A01MonotonicRetention (P : Process) : Prop :=
+  P.probability.AlmostSure (fun ω =&gt;
+    ∀ n x,
+      P.correct (P.modelAt ω n) x →
+      P.correct (P.modelAt ω (n + 1)) x)
+
+/-- A02: an incorrect case cannot remain undiscovered forever, almost surely. -/
+def A02FairDiscovery (P : Process) : Prop :=
+  ∀ x, P.probability.AlmostSure (fun ω =&gt;
+    (∀ n, ¬ P.observedCorrect (P.modelAt ω n) x) →
+    ∃ n, P.discovered ω n x)
+
+/-- A03: each discovered case that remains incorrect is repaired later, almost surely. -/
+def A03EventualRepair (P : Process) : Prop :=
+  ∀ x, P.probability.AlmostSure (fun ω =&gt;
+    ∀ discoveredAt,
+      P.discovered ω discoveredAt x →
+      (∀ n, n ≤ discoveredAt →
+        ¬ P.observedCorrect (P.modelAt ω n) x) →
+      ∃ n, discoveredAt &lt; n ∧
+        P.observedCorrect (P.modelAt ω n) x)
+
+/-- A04: the process's observation is faithful to target correctness. -/
+def A04FaithfulComparison (P : Process) : Prop :=
+  ∀ model x, P.observedCorrect model x ↔ P.correct model x</code></pre></div></div><h2 id="id-3-prove-the-convergence-claims" class="relative group"><span class="heading-text">3 Prove the convergence claims</span></h2><h3 id="t01-every-individual-case-stabilizes-correctly" class="relative group"><span class="heading-text">T01 Every individual case stabilizes correctly</span></h3><p><strong>Assumptions:</strong> A01–A04.</p><p><strong>Claim:</strong> for each <code>x ∈ X</code>, with probability one there exists a finite <code>Nₓ</code> such that every <code>n ≥ Nₓ</code> satisfies <code>Correct mₙ x</code>.</p><p><strong>Proof sketch:</strong> if <code>x</code> is already correct, retention suffices. Otherwise, either another repair corrects it or fair discovery exposes it. Eventual repair corrects the exposed case. Retention makes that correction permanent. Each assumed failure event has probability zero.</p><p><strong>Lean target:</strong> <code>case_eventually_always_correct</code>.</p><h4 id="lean-t01" class="relative group"><span class="heading-text">Lean declaration and proof T01</span></h4><div class="relative myst-code group not-prose my-5 text-sm shadow hover:shadow-md dark:shadow-2xl bg-stone-200/10"><div class="flex flex-row pl-2 bg-myst-bg-secondary border-b border-myst-border"><div class="self-center p-2 text-sm leading-3 myst-code-filename-title prose text-myst-text-secondary">Convergence/Spine.lean</div></div><div aria-label="code block content" class="block overflow-auto p-3 myst-code-body hljs"><pre style="background-color:#fff;padding:0;margin:0;background:transparent"><code class="language-text" style="white-space:pre">/-- T01: each fixed case is eventually and permanently correct, almost surely. -/
+def T01CasewiseStabilization (P : Process) : Prop :=
+  ∀ x, P.probability.AlmostSure (fun ω =&gt; EventuallyCorrect ω x)
+
+private theorem eventuallyCorrect_of_correct_at
+    (P : Process) {ω : P.Run}
+    (hRetain : ∀ n y,
+      P.correct (P.modelAt ω n) y →
+      P.correct (P.modelAt ω (n + 1)) y)
+    {x : P.Case} {N : Nat}
+    (hCorrect : P.correct (P.modelAt ω N) x) :
+    EventuallyCorrect ω x := by
+  refine ⟨N, ?_⟩
+  intro k
+  induction k with
+  | zero =&gt; exact hCorrect
+  | succ k ih =&gt; exact hRetain (N + k) x ih
+
+/-- T01 follows from A01-A04. Fairness and repair are applied to the same
+observation, then A04 transports repair success to target correctness. -/
+theorem case_eventually_always_correct
+    (P : Process)
+    (hA01 : A01MonotonicRetention P)
+    (hA02 : A02FairDiscovery P)
+    (hA03 : A03EventualRepair P)
+    (hA04 : A04FaithfulComparison P) :
+    T01CasewiseStabilization P := by
+  intro x
+  apply P.probability.monotone
+    (p := fun ω =&gt;
+      (∀ n y,
+        P.correct (P.modelAt ω n) y →
+        P.correct (P.modelAt ω (n + 1)) y) ∧
+      (((∀ n, ¬ P.observedCorrect (P.modelAt ω n) x) →
+        ∃ n, P.discovered ω n x) ∧
+       (∀ discoveredAt, P.discovered ω discoveredAt x →
+        (∀ n, n ≤ discoveredAt →
+          ¬ P.observedCorrect (P.modelAt ω n) x) →
+        ∃ n, discoveredAt &lt; n ∧
+          P.observedCorrect (P.modelAt ω n) x)))
+  · intro ω hAll
+    rcases hAll with ⟨hRetain, hDiscoveryAndRepair⟩
+    rcases hDiscoveryAndRepair with ⟨hFair, hRepair⟩
+    by_cases hObserved : ∃ n, P.observedCorrect (P.modelAt ω n) x
+    · obtain ⟨N, hN⟩ := hObserved
+      exact eventuallyCorrect_of_correct_at P hRetain ((hA04 _ _).mp hN)
+    · have hNever : ∀ n, ¬ P.observedCorrect (P.modelAt ω n) x := by
+        intro n hN
+        exact hObserved ⟨n, hN⟩
+      obtain ⟨discoveredAt, hDiscovered⟩ := hFair hNever
+      obtain ⟨N, ⟨_hAfterDiscovery, hN⟩⟩ :=
+        hRepair discoveredAt hDiscovered (by
+          intro n _hBefore
+          exact hNever n)
+      exact eventuallyCorrect_of_correct_at P hRetain ((hA04 _ _).mp hN)
+  · exact P.probability.and_events hA01
+      (P.probability.and_events (hA02 x) (hA03 x))</code></pre></div></div><h3 id="t02-simultaneous-almost-sure-pointwise-convergence" class="relative group"><span class="heading-text">T02 Simultaneous almost sure pointwise convergence</span></h3><p><strong>Assumptions:</strong> T01 and countability of <code>X</code>.</p><p><strong>Claim:</strong> with probability one, <em>every</em> case eventually becomes permanently correct:</p><p><code>Pr[∀ x, ∃ Nₓ, ∀ n ≥ Nₓ, Correct mₙ x] = 1</code>.</p><p><strong>Proof sketch:</strong> each case has a probability-one stabilization event. A countable intersection of those events still has probability one.</p><p><strong>Lean target:</strong> <code>all_cases_eventually_always_correct</code>.</p><div class="relative myst-code group not-prose my-5 text-sm shadow hover:shadow-md dark:shadow-2xl bg-stone-200/10"><div class="flex flex-row pl-2 bg-myst-bg-secondary border-b border-myst-border"><div class="self-center p-2 text-sm leading-3 myst-code-filename-title prose text-myst-text-secondary">Convergence/Spine.lean</div></div><div aria-label="code block content" class="block overflow-auto p-3 myst-code-body hljs"><pre style="background-color:#fff;padding:0;margin:0;background:transparent"><code class="language-text" style="white-space:pre">structure CountableCaseEnumeration (Case : Type w) where
+  enumerate : Nat → Case
+  covers : ∀ x, ∃ n, enumerate n = x
+
+/-- T02: simultaneously for every case, that case is eventually permanently
+correct, almost surely. Stabilization times may depend on the case. -/
+def T02CountablePointwiseConvergence (P : Process) : Prop :=
+  P.probability.AlmostSure (fun ω =&gt;
+    ∀ x, EventuallyCorrect ω x)
+
+/-- T02 follows from T01 and a covering countable enumeration. -/
+theorem all_cases_eventually_always_correct
+    (P : Process) (enumeration : CountableCaseEnumeration P.Case)
+    (hT01 : T01CasewiseStabilization P) :
+    T02CountablePointwiseConvergence P := by
+  have hEnumerated : P.probability.AlmostSure (fun ω =&gt;
+      ∀ n, EventuallyCorrect ω (enumeration.enumerate n)) :=
+    P.probability.countable_intersection
+      (fun n ω =&gt; EventuallyCorrect ω (enumeration.enumerate n))
+      (fun n =&gt; hT01 (enumeration.enumerate n))
+  apply P.probability.monotone (p := fun ω =&gt;
+    ∀ n, EventuallyCorrect ω (enumeration.enumerate n))
+  · intro ω hAll x
+    obtain ⟨n, rfl⟩ := enumeration.covers x
+    exact hAll n
+  · exact hEnumerated</code></pre></div></div><p>For a countably infinite domain, each case has its own finite stabilization time; T02 alone does not assert a shared finite time. A finite obligation domain strengthens this immediately.</p><h3 id="t02f-almost-sure-finite-time-convergence-on-finite-domains" class="relative group"><span class="heading-text">T02F Almost sure finite time convergence on finite domains</span></h3><p><strong>Assumptions:</strong> T01 and finiteness of <code>X</code>.</p><p><strong>Claim:</strong> with probability one, there is a finite step after which the chosen obligation holds exactly over its entire domain:</p><p><code>Pr[∃ N, ∀ n ≥ N, ∀ x ∈ X, Correct mₙ x] = 1</code>.</p><p><strong>Proof sketch:</strong> on the probability-one event where every case stabilizes, take <code>N = max {Nₓ | x ∈ X}</code>. This maximum is finite because <code>X</code> is finite. For empty <code>X</code>, take <code>N = 0</code>. Every case is correct at every later step. For a complete semantic obligation, this is exact extensional stabilization; different representations of the same correct semantics may still be accepted.</p><p><strong>Lean target:</strong> <code>finite_domain_eventually_exact</code>.</p><p>Lean detail: <span data-state="closed"><a href="#lean-argument-spine" class="hover-link">T02F proof</a></span>.</p><p><strong>Proof by exhaustion:</strong> enumerate all of <code>X</code>, verify enumeration completeness, and use the faithful checker to establish <code>∀ x ∈ X, Correct m x</code> for a frozen model. Together with S03, this yields exact correspondence for the selected execution semantics. The process theorem establishes eventual exactness; a complete check or certificate establishes a recognizable stopping condition for a particular model.</p><h3 id="t03-distributional-error-converges-to-zero" class="relative group"><span class="heading-text">T03 Distributional error converges to zero</span></h3><p>Fix any probability distribution <code>μ</code> on <code>X</code>, and define</p><p><code>errμ(m) = μ(E(m))</code>.</p><p><strong>Claim:</strong> on the probability-one event from T02, <code>errμ(mₙ) → 0</code>.</p><p><strong>Proof sketch:</strong> A01 makes the error sets decrease. T02 makes their intersection empty. Continuity of a finite measure from above therefore gives <code>μ(E(mₙ)) → μ(∅) = 0</code>. Equivalently, bounded convergence applies to the error indicators.</p><p><strong>Lean target:</strong> <code>disagreement_mass_tends_to_zero</code>.</p><div class="relative myst-code group not-prose my-5 text-sm shadow hover:shadow-md dark:shadow-2xl bg-stone-200/10"><div class="flex flex-row pl-2 bg-myst-bg-secondary border-b border-myst-border"><div class="self-center p-2 text-sm leading-3 myst-code-filename-title prose text-myst-text-secondary">Convergence/Spine.lean</div></div><div aria-label="code block content" class="block overflow-auto p-3 myst-code-body hljs"><pre style="background-color:#fff;padding:0;margin:0;background:transparent"><code class="language-text" style="white-space:pre">structure DistributionalMeasure (Case : Type w) where
+  Mass : Type
+  errorMass : (Case → Prop) → Mass
+  TendsToZero : (Nat → Mass) → Prop
+  continuity_from_above :
+    ∀ errors : Nat → Case → Prop,
+      (∀ n x, errors (n + 1) x → errors n x) →
+      (∀ x, ∃ N, ∀ k, ¬ errors (N + k) x) →
+      TendsToZero (fun n =&gt; errorMass (errors n))
+
+def ErrorSet (P : Process) (ω : P.Run) (n : Nat) (x : P.Case) : Prop :=
+  ¬ P.correct (P.modelAt ω n) x
+
+/-- T03: disagreement mass tends to zero almost surely. -/
+def T03StrongRiskConsistency
+    (P : Process) (measure : DistributionalMeasure P.Case) : Prop :=
+  P.probability.AlmostSure (fun ω =&gt;
+    measure.TendsToZero (fun n =&gt;
+      measure.errorMass (fun x =&gt; ErrorSet P ω n x)))
+
+/-- T03 follows from T02, A01, and continuity from above for the chosen
+finite measure. -/
+theorem disagreement_mass_tends_to_zero
+    (P : Process) (measure : DistributionalMeasure P.Case)
+    (hA01 : A01MonotonicRetention P)
+    (hT02 : T02CountablePointwiseConvergence P) :
+    T03StrongRiskConsistency P measure := by
+  have hBoth := P.probability.and_events hA01 hT02
+  apply P.probability.monotone
+    (p := fun ω =&gt;
+      (∀ n x,
+        P.correct (P.modelAt ω n) x →
+        P.correct (P.modelAt ω (n + 1)) x) ∧
+      (∀ x, EventuallyCorrect ω x))
+  · intro ω ⟨hRetain, hAll⟩
+    apply measure.continuity_from_above (fun n x =&gt; ErrorSet P ω n x)
+    · intro n x hIncorrectNext hCorrect
+      exact hIncorrectNext (hRetain n x hCorrect)
+    · intro x
+      obtain ⟨N, hStable⟩ := hAll x
+      refine ⟨N, ?_⟩
+      intro k hIncorrect
+      exact hIncorrect (hStable k)
+  · exact hBoth</code></pre></div></div><p><strong>Formal terminology:</strong> this is <strong>strong risk consistency</strong> for disagreement loss with target risk zero. “Strong” means almost-sure risk convergence; it does not mean eventual syntactic freezing of a hypothesis. See <a target="_blank" rel="noreferrer" href="https://arxiv.org/pdf/1105.4701" class="link whitespace-nowrap"><span class="link-text whitespace-normal">Poggio, Voinea, and Rosasco, section 1.3</span></a> for the distinction between weak and strong consistency. Here the named assumptions establish the zero-risk target; other distributional obligations require their own target and argument.</p><p>T03 is the distributional consequence of the process theorem. For a finite obligation domain, T02F is stronger: error becomes exactly zero after a finite stabilization time, almost surely. In the countably infinite generalization, T03 gives convergence of error to zero without a finite exactness conclusion.</p><h2 id="id-4-keep-finite-validation-as-a-separate-theorem" class="relative group"><span class="heading-text">4 Keep finite validation as a separate theorem</span></h2><h3 id="t04-frozen-model-validation" class="relative group"><span class="heading-text">T04 Frozen model validation</span></h3><p>Freeze a candidate <code>m</code>. Draw <code>n</code> fresh independent cases from a specified <code>μ</code>, independent of the information used to choose <code>m</code>, and accept only if all faithful checks pass.</p><p>For any candidate with <code>errμ(m) &gt; ε</code>, the probability of acceptance is at most</p><p><code>(1 − ε)ⁿ</code>.</p><p>Thus choose</p><p><code>n ≥ ceil(log(δ) / log(1 − ε))</code></p><p>for <code>0 &lt; ε, δ &lt; 1</code>. The simpler sufficient bound is <code>n ≥ log(1/δ)/ε</code>.</p><p><strong>Claim:</strong> this procedure accepts a candidate whose error exceeds <code>ε</code> with probability at most <code>δ</code>. This is a PAC-style validation guarantee, not a posterior probability assigned to the candidate after observing a pass.</p><p><strong>Lean target:</strong> <code>zero_failure_validation_bound</code>.</p><p>Lean targets: <span data-state="closed"><a href="#lean-t04-t05" class="hover-link">T04–T05</a></span>.</p><h3 id="t05-repeated-validation-and-conjunctive-assurance" class="relative group"><span class="heading-text">T05 Repeated validation and conjunctive assurance</span></h3><p>For adaptively selected candidate <code>k</code>, use fresh validation samples and a conditional failure budget <code>δₖ</code>. If <code>Σ δₖ ≤ δ</code>, a union bound limits the probability of any erroneous acceptance in the sequence by <code>δ</code>.</p><p>For correctness conjuncts, establish how their failures cover end-to-end failure. If an end-to-end failure entails at least one conjunct failure, and each conjunct’s error mass is at most <code>εᵢ</code> under the appropriate induced distribution, then total error is at most <code>Σ εᵢ</code>. Record the distribution mapping rather than combining unrelated percentages.</p><p><strong>Lean targets:</strong> <code>campaign_confidence_budget</code>, <code>conjunctive_error_bound</code>.</p><h4 id="lean-t04-t05" class="relative group"><span class="heading-text">Lean target statements T04–T05</span></h4><div class="relative myst-code group not-prose my-5 text-sm shadow hover:shadow-md dark:shadow-2xl bg-stone-200/10"><div class="flex flex-row pl-2 bg-myst-bg-secondary border-b border-myst-border"><div class="self-center p-2 text-sm leading-3 myst-code-filename-title prose text-myst-text-secondary">Convergence/Spine.lean</div></div><div aria-label="code block content" class="block overflow-auto p-3 myst-code-body hljs"><pre style="background-color:#fff;padding:0;margin:0;background:transparent"><code class="language-text" style="white-space:pre">/-- Probability quantities needed to state, but not prove, finite validation
+bounds without adding a probability-library dependency. -/
+structure ValidationQuantities (Model : Type u) where
+  Probability : Type v
+  le : Probability → Probability → Prop
+  lt : Probability → Probability → Prop
+  oneMinus : Probability → Probability
+  pow : Probability → Nat → Probability
+  errorMass : Model → Probability
+  falseAcceptanceProbability : Model → Nat → Probability
+  budgetSum : List Probability → Probability
+  campaignFalseAcceptanceProbability : List Probability → Probability
+
+/-- T04 open target: frozen bad-candidate acceptance is bounded by
+`(1 - ε)^n`. Fresh iid sampling semantics and a proof are still required. -/
+def zero_failure_validation_bound
+    {Model : Type u} (quantities : ValidationQuantities Model)
+    (candidate : Model) (ε : quantities.Probability) : Prop :=
+  quantities.lt ε (quantities.errorMass candidate) →
+  ∀ n, quantities.le
+    (quantities.falseAcceptanceProbability candidate n)
+    (quantities.pow (quantities.oneMinus ε) n)
+
+/-- T05 open target: the campaign's false-acceptance probability is bounded
+by the sum of its conditional failure budgets. -/
+def campaign_confidence_budget
+    {Model : Type u} (quantities : ValidationQuantities Model)
+    (budgets : List quantities.Probability) : Prop :=
+  quantities.le
+    (quantities.campaignFalseAcceptanceProbability budgets)
+    (quantities.budgetSum budgets)
+
+/-- T05 open target: end-to-end error is bounded by the sum of conjunct error
+masses. The distribution transport and union-bound proof remain obligations. -/
+def conjunctive_error_bound
+    {Model : Type u} (quantities : ValidationQuantities Model)
+    (conjunctErrors : List quantities.Probability)
+    (wholeError : quantities.Probability) : Prop :=
+  quantities.le wholeError (quantities.budgetSum conjunctErrors)</code></pre></div></div><h2 id="id-5-connect-the-theorem-to-semantic-extraction" class="relative group"><span class="heading-text">5 Connect the theorem to semantic extraction</span></h2><p>The <a class="link" href="native-pbt-obligation-map.html">tentative native PBT obligation map</a> connects the intended test families to WRUH’s existing bisimulation proof, AYXG’s composition laws, and the observer sketch. It records x86-64 Linux userspace as the first qualification target and identifies the suffix-progress theorem needed when the observer improves during learning.</p><h3 id="s01-observation-and-representation-adequacy" class="relative group"><span class="heading-text">S01 Observation and representation adequacy</span></h3><p>Define how concrete machine states, Python values, Lean values, and extracted STS configurations correspond. State the observable behavior being preserved, including abnormal outcomes. Prove codec and representation lemmas where possible; test the remaining executable obligations against concrete execution.</p><h3 id="s02-local-semantic-correspondence" class="relative group"><span class="heading-text">S02 Local semantic correspondence</span></h3><p>Name obligations for loading, decoding, instruction-template extraction, operand instantiation, and transition execution. A case includes the relevant context and admissibility conditions. Cached instruction forms are instantiated at binary offsets indexed by the instruction pointer; independently missing forms can be processed in parallel. CFG reconstruction is not a prerequisite imposed by this architecture.</p><h3 id="s03-composition" class="relative group"><span class="heading-text">S03 Composition</span></h3><p>State a theorem connecting local correspondence to the selected whole-execution relation. If granularity or representation changes, name the simulation or bisimulation relation and any matching-step convention explicitly. The composition theorem determines which local obligations must be discharged.</p><h3 id="s04-harness-fidelity-and-reproducibility" class="relative group"><span class="heading-text">S04 Harness fidelity and reproducibility</span></h3><p>Lean owns generators, executable predicates, and checking. Hegel invokes Python through lean.py, then validates and decodes the observations. Each generated case contains the state and nondeterministic choices needed for deterministic replay; shrink attempts reconstruct that state. Pin implementation revisions, native dependencies, and checker versions.</p><p><a href="https://github.com/ghuntley/hegel-lean/blob/main/Hegel/Runner.lean" class="hover-link" target="_blank" rel="noreferrer" data-state="closed">Hegel’s runner</a> exposes an IO-valued callback; <a target="_blank" rel="noreferrer" href="https://github.com/BasisResearch/lean.py" class="link whitespace-nowrap"><span class="link-text whitespace-normal">lean.py</span></a> supplies Lean/Python calls and conversions. Their APIs support this design; a combined build and replay test remain integration tasks.</p><p>Lean targets: <span data-state="closed"><a href="#lean-s01-s04" class="hover-link">S01–S04</a></span>.</p><h4 id="bounded-observer-calibration" class="relative group"><span class="heading-text">Bounded observer calibration</span></h4><p><a target="_blank" rel="noreferrer" href="https://github.com/heartpunk/vtdo/blob/ce7717da0f670879373e04621a24c50acd5c8f68/Convergence/ObserverSketch.lean" class="link whitespace-nowrap"><span class="link-text whitespace-normal">ObserverSketch.lean</span></a> separates preservation of native execution from faithful capture of instrumented execution. <code>CappedCase</code> records the instruction cap and whether attempted or retired instructions consume it; <code>WithinCap</code> checks the numeric boundary. The concrete ISA instance must connect that counter to its architectural events, including repeated instructions. Cap exhaustion, native outcomes (including admitted faults), and collector rejection are distinct. A cap bounds the execution window; finiteness of the complete case domain still requires a separate enumeration.</p><p><code>CaptureResult</code> and <code>compareCapture</code> preserve rejection as an error rather than a semantic mismatch. <code>BoundedCaptureLaws</code> specifies window validity and capture fidelity for successfully returned observations, without requiring that every attempt succeed. <code>accepted_check_iff</code> connects a successful Boolean comparison to the calibrated semantic claim. Sound rejection alone does not establish learning progress: the discovery process must still obtain usable observations or otherwise expose persistent failures.</p><p><code>ObserverScope</code> fixes admitted platform/environment cases and the observation projection. <code>ObservationAdequacy</code> separately requires that projected equality characterize an independently supplied semantic relation; choosing a weak projection cannot silently weaken the extraction goal. <code>scoped_comparison_characterizes</code> derives the intended comparison iff that relation, conditional on adequacy and calibration. The concrete instances of these laws remain open.</p><div class="relative myst-code group not-prose my-5 text-sm shadow hover:shadow-md dark:shadow-2xl bg-stone-200/10"><div class="flex flex-row pl-2 bg-myst-bg-secondary border-b border-myst-border"><div class="self-center p-2 text-sm leading-3 myst-code-filename-title prose text-myst-text-secondary">Convergence/ObserverSketch.lean</div></div><div aria-label="code block content" class="block overflow-auto p-3 myst-code-body hljs"><pre style="background-color:#fff;padding:0;margin:0;background:transparent"><code class="language-text" style="white-space:pre">structure ObservationAdequacy {Raw : Type} (scope : ObserverScope Case Raw Obs)
+    (required : Case → Raw → Raw → Prop) : Prop where
+  characterizes : ∀ x, scope.admitted x → ∀ predicted native,
+    scope.project predicted = scope.project native ↔ required x predicted native
+
+/-- The intended iff: calibration plus an adequate observation contract
+connects the executable comparison's meaning to the independently fixed goal. -/
+theorem scoped_comparison_characterizes {Raw : Type}
+    (scope : ObserverScope Case Raw Obs) (native : Case → Raw)
+    (m : Pipeline Case Raw) (required : Case → Raw → Raw → Prop)
+    (adequacy : ObservationAdequacy scope required)
+    (calibration : ∀ x, scope.admitted x →
+      CaptureFaithful (m.project scope.project) x ∧
+      Noninterfering (fun y =&gt; scope.project (native y)) (m.project scope.project) x)
+    (x : Case) (hx : scope.admitted x) :
+    ObservedCorrect (m.project scope.project) x ↔ required x (m.predicted x) (native x) :=
+  (scoped_comparison_faithful scope native m calibration x hx).trans
+    (adequacy.characterizes x hx (m.predicted x) (native x))
+</code></pre></div></div><p>The evolving process includes the collector and its harness. The sketch derives eventual per-case faithful comparison from eventual permanent noninterference and capture fidelity. Connecting that result to T01 requires discovery and repair after arbitrary restart times or on a faithful suffix: an early false pass must not permanently retire an incorrect case. This is an integration target; the current A04 and convergence theorem remain unchanged. The sketch and spine typecheck with Lean 4.34.0; this verifies the conditional declarations, not the native or collector instances.</p><p>Bruening, Zhao, and Amarasinghe’s <a target="_blank" rel="noreferrer" href="https://www.burningcutlery.com/derek/docs/transparency-VEE12.pdf" class="link whitespace-nowrap"><span class="link-text whitespace-normal"><em>Transparent Dynamic Instrumentation</em> (VEE 2012)</span></a>, available in Zotero as <code>TLZJ223H</code>, motivates this scope explicitly: application context reconstruction, shared library/resource state, and scheduling effects can affect transparency even in short executions. The deterministic sketch places replay choices in the case; correspondence of unpaired nondeterministic executions requires an explicit relation rather than matching incidental schedules. These are dimensions for the agreed bounded observer PBTs; the paper is not a proof of today’s collector.</p><p>The testing design retains uninstrumented single-instruction cases, native pairs against sequential/composed summaries, and size-biased bounded programs with transition/prefix comparisons. Observer PBTs calibrate their capture machinery; semantic-adequacy findings can require new representations, capabilities, or finer predicates. Existing DynamoRIO <a target="_blank" rel="noreferrer" href="https://dynamorio.org/page_drstatecmp.html" class="link whitespace-nowrap"><span class="link-text whitespace-normal">state comparison</span></a> and <a target="_blank" rel="noreferrer" href="https://dynamorio.org/sec_drcachesim_tools.html" class="link whitespace-nowrap"><span class="link-text whitespace-normal">trace invariant checks</span></a> can contribute scoped executable checks.</p><p>The breadth-first review of the newly added DynamoRIO papers suggests the following case dimensions. They refine the same observer contracts and can have short witnesses; platform assurance choices determine when each enters the admitted domain.</p><div aria-label="table content" class="overflow-auto"><table class=""><tbody><tr class=""><th class="">Case dimension</th><th class="">Concrete observer obligation</th><th class="">Literature motivation</th></tr><tr class=""><td class="">OS boundary effects</td><td class="">Observe or correctly model kernel-caused memory changes and syscall outcomes; user-space instruction events alone need not contain them.</td><td class=""><cite class="" data-state="closed"><a href="https://doi.org/10.1109/cgo.2011.5764689" target="_blank" rel="noreferrer" class="hover-link">Dr. Memory, §III</a></cite>.</td></tr><tr class=""><td class="">Exceptional control transfer</td><td class="">Reconstruct application state and continuation at faults, callbacks, and admitted interrupts.</td><td class=""><em>Comprehensive Kernel Instrumentation via Dynamic Binary Translation</em> (Zotero <code>IJSLBD9I</code>); <a target="_blank" rel="noreferrer" href="https://www.burningcutlery.com/derek/docs/win32-FDDO.pdf" class="link whitespace-nowrap"><span class="link-text whitespace-normal">Windows dynamic-optimization framework</span></a>.</td></tr><tr class=""><td class="">Code and mapping lifecycle</td><td class="">Preserve code identity through admitted replacement, unloading, remapping, address reuse, and warm-cache histories.</td><td class=""><cite class="" data-state="closed"><a href="https://doi.org/10.1109/cgo.2005.19" target="_blank" rel="noreferrer" class="hover-link">Code-cache consistency</a></cite>; <cite class="" data-state="closed"><a href="https://doi.org/10.1109/cgo.2015.7054188" target="_blank" rel="noreferrer" class="hover-link">JIT translation</a></cite>.</td></tr><tr class=""><td class="">Capture and reconstruction lifecycle</td><td class="">Match the selected complete-window contract through buffering, decoding, return/fault/cap boundaries, and any reconstruction. Sampled modes require their own explicitly narrower contract.</td><td class=""><cite class="" data-state="closed"><a href="https://doi.org/10.1145/1152154.1152180" target="_blank" rel="noreferrer" class="hover-link">DEP</a></cite>, PiPA (Zotero <code>H8MG2HFU</code>), <cite class="" data-state="closed"><a href="https://doi.org/10.1109/cgo.2013.6494982" target="_blank" rel="noreferrer" class="hover-link">Instant Profiling</a></cite>.</td></tr><tr class=""><td class="">Address-space layout</td><td class="">Preserve observations across relevant mapping boundaries and conflicts with observer-owned memory.</td><td class=""><cite class="" data-state="closed"><a href="https://doi.org/10.1145/1772954.1772960" target="_blank" rel="noreferrer" class="hover-link">Umbra</a></cite>; <em>Efficient Memory Shadowing for 64-bit Architectures</em> (Zotero <code>2NFIRWQG</code>).</td></tr></tbody></table></div><p><em>Helium</em>, §5 (Zotero <code>QCBV5R8L</code>), illustrates semantic-adequacy limits caused by branch-coverage, computation-shape, and affine-index assumptions. Such findings can require richer representations or new PBT families. Historical papers motivate these obligations; they do not establish defects in the current collector or discharge its contracts.</p><h4 id="lean-s01-s04" class="relative group"><span class="heading-text">Lean open-obligation record S01–S04</span></h4><div class="relative myst-code group not-prose my-5 text-sm shadow hover:shadow-md dark:shadow-2xl bg-stone-200/10"><div class="flex flex-row pl-2 bg-myst-bg-secondary border-b border-myst-border"><div class="self-center p-2 text-sm leading-3 myst-code-filename-title prose text-myst-text-secondary">Convergence/Spine.lean</div></div><div aria-label="code block content" class="block overflow-auto p-3 myst-code-body hljs"><pre style="background-color:#fff;padding:0;margin:0;background:transparent"><code class="language-text" style="white-space:pre">/-- Named extraction obligations from the design note. The concrete machine,
+Lean, and Python relations are still to be supplied; `compose` states the
+intended local-to-whole dependency without claiming it is already proved. -/
+structure ExtractionOpenObligations where
+  S01_observation_and_representation_adequacy : Prop
+  S02_local_semantic_correspondence : Prop
+  S03_whole_execution_correspondence : Prop
+  S04_harness_fidelity_and_reproducibility : Prop
+  compose :
+    S01_observation_and_representation_adequacy →
+    S02_local_semantic_correspondence →
+    S03_whole_execution_correspondence</code></pre></div></div><h2 id="id-6-make-every-claim-an-actionable-record" class="relative group"><span class="heading-text">6 Make every claim an actionable record</span></h2><p>Give each claim a stable ID and record:</p><ul><li><p>Its statement, domain class (finite/exhaustible, countable, or other), observer, and assumptions.</p></li><li><p>Dependencies and the theorem or executable checker that represents it.</p></li><li><p>Evidence status: <strong>proved</strong>, <strong>tested</strong>, <strong>assumed</strong>, or <strong>open</strong>.</p></li><li><p>Tested revisions, distribution, seeds or replay payloads, and failure corpus.</p></li><li><p>The next action and what would count as discharging the obligation.</p></li></ul><p>A passing non-exhaustive PBT campaign adds finite evidence; it does not relabel a universal obligation as proved. A Lean theorem discharges exactly its statement relative to its assumptions. This permits progressive replacement of assumptions and empirical support without changing the architecture’s meaning.</p><p>Use <a target="_blank" rel="noreferrer" href="https://archive.open-services.net/wiki/automation/OSLC-Automation-Primer/index.html" class="link whitespace-nowrap"><span class="link-text whitespace-normal">OSLC Automation</span></a> for plans, requests, and results, and <a target="_blank" rel="noreferrer" href="https://www.w3.org/TR/prov-o/" class="link whitespace-nowrap"><span class="link-text whitespace-normal">PROV-O</span></a> for derivation and attribution. Add explicit vocabulary for claims, counterexamples, candidate populations, and acceptance decisions. The Turtle graph describes the workflow; adapters implement it for the chosen forge and CI system.</p><h2 id="id-7-implementation-task-list" class="relative group"><span class="heading-text">7 Implementation task list</span></h2><ul><li class="task-list-item"><span>☐ </span><p>Define <code>Case</code>, <code>Correct</code>, admissibility, and the observation relation.</p></li><li class="task-list-item"><span>☐ </span><p>Separate semantic obligations S01–S04 and prove their composition implication.</p></li><li class="task-list-item"><span>☑ </span><p>Encode A01–A04 as named process assumptions, including the progress component.</p></li><li class="task-list-item"><span>☑ </span><p>Prove T01, T02, T02F, and T03 conditionally, independently of any specific repair algorithm.</p></li><li class="task-list-item"><span>☐ </span><p>For each finite obligation, define its complete enumeration and completeness proof.</p></li><li class="task-list-item"><span>☐ </span><p>Specify the exhaustive checker or certificate that establishes exactness for a frozen model; connect it to S03.</p></li><li class="task-list-item"><span>☐ </span><p>Formalize T04 and the optional repeated-validation/conjunct budgets in T05.</p></li><li class="task-list-item"><span>☐ </span><p>Build one Lean/Hegel/Python integration test covering failure, shrinking, and replay.</p></li><li class="task-list-item"><span>☐ </span><p>Implement and audit the fair exploration component and pending-repair scheduling.</p></li><li class="task-list-item"><span>☐ </span><p>Define isolated, pinned candidate workspaces and evidence-return interfaces.</p></li><li class="task-list-item"><span>☐ </span><p>Connect counterexample discovery, cheap parallel repair, candidate recombination, and patch minimization to acceptance gates.</p></li><li class="task-list-item"><span>☐ </span><p>Add style and performance objectives after the semantic gates; retain human review and any chosen stronger-model review.</p></li><li class="task-list-item"><span>☐ </span><p>Store claims, tests, proofs, candidates, and decisions in the OSLC/PROV graph.</p></li><li class="task-list-item"><span>☐ </span><p>Instantiate the same obligations for kernel snapshot bridges and client workload traces when those projects are taken up.</p></li></ul><p>The result is a conditional proof architecture with an obligation-specific ceiling: exact finite-domain convergence and proof by exhaustion, countable-domain pointwise convergence, and distributional assurance where established. The named obligations form the task list for assembling an exact conditional argument for the overall system.</p><div class="myst-backmatter-parts"></div><section id="references" class="myst-bibliography article-grid subgrid-gap col-screen"><div><header class="myst-bibliography-header text-lg font-semibold text-myst-text group">References<a class="no-underline text-inherit hover:text-inherit ml-2 select-none transition-opacity opacity-0 focus:opacity-100 group-hover:opacity-70" href="#references" title="Link to References" aria-label="Link to References">¶</a></header></div><div class="myst-bibliography-list pl-3 mb-8 text-xs text-myst-text-tertiary"><ol><li class="myst-bibliography-item break-words" id="cite-Bruening_2011">Bruening, D., &amp; Zhao, Q. (2011). Practical memory checking with Dr. Memory. <i>International Symposium on Code Generation and Optimization (CGO 2011)</i>, 213–223. <a target="_blank" rel="noreferrer" href="https://doi.org/10.1109/cgo.2011.5764689">10.1109/cgo.2011.5764689</a></li><li class="myst-bibliography-item break-words" id="cite-Bruening">Bruening, D., &amp; Amarasinghe, S. (n.d.). Maintaining Consistency and Bounding Capacity of Software Code Caches. <i>International Symposium on Code Generation and Optimization</i>, 74–85. <a target="_blank" rel="noreferrer" href="https://doi.org/10.1109/cgo.2005.19">10.1109/cgo.2005.19</a></li><li class="myst-bibliography-item break-words" id="cite-Hawkins2015Optimizing">Hawkins, B., Demsky, B., Bruening, D., &amp; Zhao, Q. (2015). Optimizing binary translation of dynamically generated code. <i>2015 IEEE/ACM International Symposium on Code Generation and Optimization (CGO)</i>, 68–78. <a target="_blank" rel="noreferrer" href="https://doi.org/10.1109/cgo.2015.7054188">10.1109/cgo.2015.7054188</a></li><li class="myst-bibliography-item break-words" id="cite-Zhao_2006">Zhao, Q., Sim, J. E., Wong, W.-F., &amp; Rudolph, L. (2006). DEP: detailed execution profile. <i>Proceedings of the 15th International Conference on Parallel Architectures and Compilation Techniques</i>, 154–163. <a target="_blank" rel="noreferrer" href="https://doi.org/10.1145/1152154.1152180">10.1145/1152154.1152180</a></li><li class="myst-bibliography-item break-words" id="cite-Hyoun_Kyu_Cho_2013">Cho, H. K., Moseley, T., Hank, R., Bruening, D., &amp; Mahlke, S. (2013). Instant profiling: Instrumentation sampling for profiling datacenter applications. <i>Proceedings of the 2013 IEEE/ACM International Symposium on Code Generation and Optimization (CGO)</i>, 1–10. <a target="_blank" rel="noreferrer" href="https://doi.org/10.1109/cgo.2013.6494982">10.1109/cgo.2013.6494982</a></li><li class="myst-bibliography-item break-words" id="cite-Zhao_2010">Zhao, Q., Bruening, D., &amp; Amarasinghe, S. (2010). Umbra: efficient and scalable memory shadowing. <i>Proceedings of the 8th Annual IEEE/ACM International Symposium on Code Generation and Optimization</i>, 22–31. <a target="_blank" rel="noreferrer" href="https://doi.org/10.1145/1772954.1772960">10.1145/1772954.1772960</a></li></ol></div></section><div class="myst-footer-links flex pt-10 mb-10 space-x-4"><a class="myst-footer-link flex-1 block p-4 font-normal text-myst-text-secondary no-underline border border-myst-border rounded shadow-sm group hover:border-myst-active hover:text-myst-active hover:shadow-lg myst-footer-link-next" aria-label="Next: Native PBT families and extraction obligations" href="native-pbt-obligation-map.html"><div class="flex h-full align-middle"><div class="flex-grow"><div class="myst-footer-link-group text-xs text-myst-text-tertiary">vtdo</div>Native PBT families and extraction obligations</div></div></a></div></article></body></html>

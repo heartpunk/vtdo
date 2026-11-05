@@ -345,7 +345,7 @@ The breadth-first review of the newly added DynamoRIO papers suggests the follow
 
 | Case dimension | Concrete observer obligation | Literature motivation |
 | --- | --- | --- |
-| OS boundary effects | Observe or correctly model kernel-caused memory changes and syscall outcomes; user-space instruction events alone need not contain them. | [Dr. Memory, §III](https://doi.org/10.1109/CGO.2011.5764689). |
+| OS boundary effects | Observe or correctly model kernel-caused memory changes and syscall outcomes; user-space instruction events alone need not contain them. | [Dr. Memory, §V](https://doi.org/10.1109/CGO.2011.5764689). |
 | Exceptional control transfer | Reconstruct application state and continuation at faults, callbacks, and admitted interrupts. | *Comprehensive Kernel Instrumentation via Dynamic Binary Translation* (Zotero `IJSLBD9I`); [Windows dynamic-optimization framework](https://www.burningcutlery.com/derek/docs/win32-FDDO.pdf). |
 | Code and mapping lifecycle | Preserve code identity through admitted replacement, unloading, remapping, address reuse, and warm-cache histories. | [Code-cache consistency](https://doi.org/10.1109/CGO.2005.19); [JIT translation](https://doi.org/10.1109/CGO.2015.7054188). |
 | Capture and reconstruction lifecycle | Match the selected complete-window contract through buffering, decoding, return/fault/cap boundaries, and any reconstruction. Sampled modes require their own explicitly narrower contract. | [DEP](https://doi.org/10.1145/1152154.1152180), PiPA (Zotero `H8MG2HFU`), [Instant Profiling](https://doi.org/10.1109/CGO.2013.6494982). |

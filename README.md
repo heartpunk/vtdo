@@ -17,27 +17,36 @@ The optional Hoeffding lemma estimates the mass of a fixed open region, given
 agreement outside that region and the stated coverage assumptions. It is not
 T04's test of fresh faithful observations of a frozen candidate.
 
-This sketch uses the existing UFDA research workspace on Abraxas. The original
-Lean 4.34.0 pin is unchanged; the sketch's target uses IFRL's Lean 4.36 compiler.
-The target uses prepared workspace dependencies, not a clean-machine build.
+## Building the sketch and preparing the editor
 
-Build just VTDO from the research workspace:
+Use the Lean 4.36 UFDA research workspace. The UFDA root module must declare
+`bazel_dep(name = "vtdo", version = "0.1.0")` and
+`local_path_override(module_name = "vtdo", path = "../vtdo")` alongside its
+existing IFRL, AYXG and FSOA dependencies. From the workspace root, use the
+same worker image as the checked-out IFRL build.
 
 ```sh
-export VTDO_ARTIFACT_ROOTS="$(cat .checks/vtdo-artifact-roots)"
 (
+  set -eu
   cd ufda
-  ../.vscode/nix-tools/bazel build --lockfile_mode=off --jobs=1 \
-    --repo_env=VTDO_ARTIFACT_ROOTS @vtdo//:VTDO
+  image=$(sed -n 's/.*container-image=\([^ ]*\).*/\1/p' ../ifrl/ci/bazel-lean.sh)
+  test -n "$image"
+  ../.vscode/nix-tools/bazel --bazelrc=../ifrl/bazel/buildbuddy.bazelrc \
+    --bazelrc="$HOME/.config/bazel/fleet-buildbuddy.bazelrc" \
+    build --config=buildbuddy --remote_default_exec_properties=container-image="$image" \
+    --strategy=RunfilesTree=local --strategy=LeanModule=remote,local \
+    --lockfile_mode=off --remote_download_outputs=all @vtdo//:VTDO
 )
 ```
 
-The ordered roots are local, already-built Lean artifacts, not source checkouts.
-The checked configuration uses Lean 4.36.0, PaperLib revision
-`a3e4347d2b7bb56d2ce731b661b1faa28e080304`, and Mathlib revision
-`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, alongside the research workspace's
-prepared AYXG and FSOA imports. The target is intentionally local-only; it
-does not build or fetch the dependency stack on a clean machine.
-the artifact search path for the VTDO file worker. Open `vtdo/VTDO.lean` in
-the normal Abraxas VS Code window; restart Lean if it is still using an old
-server. The file-worker selection doesn't change other files' import paths.
+The editor uses the resulting local imports through the workspace's
+`lake setup-file` dispatcher. Repeat the build after dependency changes and
+restart the Lean file worker. Editing the sketch requires no remote lookup.
+
+Bazel fetches PaperLib's Hoeffding source at
+`a3e4347d2b7bb56d2ce731b661b1faa28e080304` and checks its SHA-256.
+The supplemental archive list in `mathlib-cache.sha256` covers the
+`Mathlib.Probability.Moments.SubGaussian` cache closure at Mathlib
+`fc4f59e577feb1a4956671bc04ac18aaaf8cd842` after subtracting the archives in
+IFRL's `bazel/lean/lean-cache.sha256`. Refresh both lists together when
+changing Mathlib. Each line records the archive filename and its SHA-256.

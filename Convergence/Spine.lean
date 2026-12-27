@@ -373,7 +373,7 @@ theorem convergence_argument_spine
     (hA04 : A04FaithfulComparison P) :
     T01CasewiseStabilization P ∧
     T02CountablePointwiseConvergence P ∧
-    (∀ finiteCases : FiniteCaseEnumeration P.Case,
+    (∀ _finiteCases : FiniteCaseEnumeration P.Case,
       T02FFiniteTimeExactness P) ∧
     (∀ measure : DistributionalMeasure P.Case,
       T03StrongRiskConsistency P measure) := by

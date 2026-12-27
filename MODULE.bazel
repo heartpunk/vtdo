@@ -1,9 +1,15 @@
-module(name = "vtdo", version = "0.1.0")
+module(
+    name = "vtdo",
+    version = "0.1.0",
+)
 
 bazel_dep(name = "ifrl", version = "0.1.0")
+bazel_dep(name = "ayxg", version = "0.1.0")
+bazel_dep(name = "fsoa", version = "0.1.0")
 
-lean_tools = use_extension("@ifrl//bazel/lean:repositories.bzl", "lean_repositories")
-use_repo(lean_tools, "ifrl_lean_tools")
+mathlib_inputs = use_repo_rule("//:prebuilt.bzl", "mathlib_inputs")
 
-prepared_lean = use_repo_rule("//:prebuilt.bzl", "prepared_lean")
-prepared_lean(name = "vtdo_prebuilt")
+mathlib_inputs(
+    name = "vtdo_mathlib",
+    pins = "//:mathlib-cache.sha256",
+)

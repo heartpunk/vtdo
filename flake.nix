@@ -4,7 +4,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/e7a3ca8092b61ff85b6a45bf863ea2b2d6a661b3";
     lean4-nix = {
-      url = "github:heartpunk/lean4-nix/016ac348e901dc8d924c0d768a5ca9aee86e1763";
+      url = "github:heartpunk/lean4-nix/71d7ab05cf5c7048ce8604c9958e60543f9f5f33";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

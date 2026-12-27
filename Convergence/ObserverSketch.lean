@@ -181,11 +181,11 @@ theorem eventually_comparison_faithful (nativeSpec : Case → Obs)
     (hc n (Nat.le_trans (Nat.le_max_left Nc Nn) h))
     (hn n (Nat.le_trans (Nat.le_max_right Nc Nn) h))
 
-/- Integration target: Spine.A04 currently requires faithfulness at every
-model/case. Using this eventual bridge requires discovery/repair assumptions
-that apply after arbitrary restart times (or a faithful suffix). Early false
-passes must not permanently discharge a later incorrect case. Calibrating the
-observer also needs independent evidence; its own output cannot certify it.
+/- The exact A04 quantifies over every model and case. The separate suffix
+argument in Spine uses actual verdicts. A claim about the recorded field
+requires a link to successful attempts to support that argument. VTDO uses
+the returned record directly. Calibrating the observer needs independent
+evidence, since its own output cannot certify it.
 Sound rejection alone does not ensure progress: discovery must still obtain
 usable observations or otherwise expose persistent failures. A paper's sampled
 profile or endpoint-only memory dump is not silently a complete step trace.

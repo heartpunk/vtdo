@@ -9,8 +9,13 @@ observer calibration and adequacy obligations.
 
 [VTDO.lean](VTDO.lean) is a tentative sketch for comparing implementations
 through shared symbolic views. It does not replace the convergence development.
-The sketch now instantiates the existing Process with a shared symbolic observer
-and proves its A04 premise from the existing calibration and adequacy contract.
+The sketch compares actual captures of the current pipeline on admitted cases.
+A usable, calibrated comparison characterizes the independent semantic goal
+under observation adequacy. Rejection yields no verdict. The conditional
+suffix theorem in the spine returns T01 under true retention, suffix discovery
+and repair, and eventual positive soundness. The original exact A04 and T01
+remain available separately. See the obligation map for the countermodel and
+the alternative sufficient conditions for soundness.
 Coverage is checked on concrete entries before projection; a Lean negative
 control rejects a hidden stalled entry. The C.ADD example is still a toy model.
 The optional Hoeffding lemma estimates the mass of a fixed open region, given

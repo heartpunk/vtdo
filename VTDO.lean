@@ -1,5 +1,6 @@
 import Convergence.Spine
 import Convergence.ObserverSketch
+import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 import PaperLib.Probability.Concentration.Hoeffding
 import Ayxg.Compatibility
 import Fsoa.SymbolicRelation
@@ -45,23 +46,78 @@ def compatibilityProcess {Run Case Raw Obs : Type}
   modelAt := modelAt
   discovered := discovered
 
-/-- Calibration and adequacy discharge the original A04 premise. This lets the
-original convergence results apply with their original progress assumptions. -/
-theorem compatibilityProcess_a04 {Run Case Raw Obs : Type}
+section Attempts
+
+variable {Run Case Raw Obs : Type} [DecidableEq Obs]
     (scope : ObserverScope Case Raw Obs)
     (native : Case → Raw) (required : Case → Raw → Raw → Prop)
     (laws : ProbabilityOneLaws.{0, 0} Run)
     (modelAt : Run → Nat → Pipeline Case Raw)
     (discovered : Run → Nat → {x // scope.admitted x} → Prop)
+    (attempt : Run → Nat → {x // scope.admitted x} → Option (CaptureResult Obs))
+
+local notation "P₀" => compatibilityProcess scope native required laws modelAt discovered
+
+/-- Compare the current prediction against the actual returned observation.
+An unattempted case and a rejected capture both give no verdict. -/
+def compatibilityVerdict : VerdictAt P₀ :=
+  fun ω n x => (attempt ω n x).bind fun result =>
+    (compareCapture (scope.project ((modelAt ω n).predicted x.val)) result).toOption
+
+local notation "V₀" => compatibilityVerdict scope native required laws modelAt discovered attempt
+
+theorem compatibilityVerdict_unattempted (ω : Run) (n : Nat) (x : (P₀).Case)
+    (h : attempt ω n x = none) : V₀ ω n x = none := by
+  simp [compatibilityVerdict, h]
+
+theorem compatibilityVerdict_rejected (ω : Run) (n : Nat) (x : (P₀).Case)
+    (reason : CaptureFailure) (h : attempt ω n x = some (.error reason)) :
+    V₀ ω n x = none := by
+  simp [compatibilityVerdict, h, compareCapture, Except.toOption]
+
+/-- Pointwise comparison for an admitted, usable, calibrated observation.
+Fidelity relates the actual record directly to the projected instrumented
+execution. No assumption about a hypothetical pipeline's recorded field. -/
+theorem compatibilityVerdict_accepted_iff
     (adequacy : ObservationAdequacy scope required)
-    (calibration : ∀ (m : Pipeline Case Raw) x, scope.admitted x →
-      CaptureFaithful (m.project scope.project) x ∧
-      Noninterfering (fun y => scope.project (native y)) (m.project scope.project) x) :
-    A04FaithfulComparison
-      (compatibilityProcess scope native required laws modelAt discovered) := by
-  intro m x
-  exact scoped_comparison_characterizes scope native m required adequacy
-    (calibration m) x.val x.property
+    (ω : Run) (n : Nat) (x : (P₀).Case) (record : Obs)
+    (accepted : attempt ω n x = some (.ok record))
+    (faithful : record = scope.project ((modelAt ω n).instrumentedSpec x.val))
+    (quiet : Noninterfering (fun y => scope.project (native y))
+      ((modelAt ω n).project scope.project) x.val) :
+    (V₀ ω n x = some true ↔ (P₀).correct (modelAt ω n) x) ∧
+    (V₀ ω n x = some false ↔ ¬ (P₀).correct (modelAt ω n) x) := by
+  have calibrated : record = scope.project (native x.val) := faithful.trans quiet
+  have goal := adequacy.characterizes x.val x.property ((modelAt ω n).predicted x.val) (native x.val)
+  simp [compatibilityVerdict, accepted, compareCapture, Except.toOption, calibrated,
+    compatibilityProcess, goal]
+
+/-- Sufficient calibration only on successful attempts, after a casewise
+cutoff. This supplies no availability, discovery, repair or retention. -/
+theorem compatibility_eventual_positive_soundness
+    (adequacy : ObservationAdequacy scope required)
+    (calibration : ∀ x, laws.AlmostSure (fun ω =>
+      ∃ s, ∀ n, s ≤ n → ∀ record, attempt ω n x = some (.ok record) →
+        record = scope.project ((modelAt ω n).instrumentedSpec x.val) ∧
+        Noninterfering (fun y => scope.project (native y))
+          ((modelAt ω n).project scope.project) x.val)) :
+    EventualPositiveSoundness P₀ V₀ := by
+  intro x
+  refine laws.monotone ?_ (calibration x)
+  rintro ω ⟨s, hs⟩
+  refine ⟨s, ?_⟩
+  intro n hn pass
+  cases h : attempt ω n x with
+  | none => simp [compatibilityVerdict, h] at pass
+  | some result =>
+    cases result with
+    | error reason => simp [compatibilityVerdict, h, compareCapture, Except.toOption] at pass
+    | ok record =>
+      obtain ⟨hf, hq⟩ := hs n hn record h
+      exact (compatibilityVerdict_accepted_iff scope native required laws modelAt discovered
+        attempt adequacy ω n x record h hf hq).1.mp pass
+
+end Attempts
 
 -- Request includes the agreed pre-state, instruction, and environment.
 -- Outcome includes guest-visible first exit, not just successful retirement.
@@ -217,6 +273,29 @@ open scoped BigOperators
 
 namespace VTDO
 
+open Heartpunk.Convergence
+
+/-- First Borel–Cantelli for the actual false passes. The measure must
+support the process's probability-one claims. No independence is needed. -/
+theorem eventual_positive_soundness_of_finite_false_pass_sum
+    (P : Process) (v : VerdictAt P) [MeasurableSpace P.Run]
+    (μ : Measure P.Run) [IsProbabilityMeasure μ]
+    (transfer : ∀ p : P.Run → Prop, (∀ᵐ ω ∂μ, p ω) → P.probability.AlmostSure p)
+    (finiteSum : ∀ x, (∑' n, μ {ω | v ω n x = some true ∧
+      ¬ P.correct (P.modelAt ω n) x}) ≠ ⊤) :
+    EventualPositiveSoundness P v := by
+  intro x
+  apply transfer
+  refine (MeasureTheory.ae_eventually_notMem
+    (s := fun n => {ω | v ω n x = some true ∧ ¬ P.correct (P.modelAt ω n) x})
+    (μ := μ) (finiteSum x)).mono ?_
+  intro ω h
+  obtain ⟨s, hs⟩ := Filter.eventually_atTop.1 h
+  exact ⟨s, fun n hn pass => Classical.byContradiction fun wrong =>
+    hs n hn ⟨pass, wrong⟩⟩
+
+#print axioms eventual_positive_soundness_of_finite_false_pass_sum
+
 def measureMass [MeasurableSpace A] (μ : Measure A) [IsProbabilityMeasure μ] :
     Mass A ℝ := ⟨μ.real, fun h => measureReal_mono h⟩
 
@@ -269,6 +348,9 @@ theorem pac_from_hoeffding
       linarith
 
 #print axioms pac_from_hoeffding
-#print axioms compatibilityProcess_a04
+#print axioms compatibilityVerdict_unattempted
+#print axioms compatibilityVerdict_rejected
+#print axioms compatibilityVerdict_accepted_iff
+#print axioms compatibility_eventual_positive_soundness
 #print axioms rejects_hidden_stall
 end VTDO

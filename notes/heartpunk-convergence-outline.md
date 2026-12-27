@@ -294,7 +294,7 @@ For correctness conjuncts, establish how their failures cover end-to-end failure
 
 ## 5 Connect the theorem to semantic extraction
 
-The [tentative native PBT obligation map](native-pbt-obligation-map.md) connects the intended test families to WRUH's existing bisimulation proof, AYXG's composition laws, and the observer sketch. It records x86-64 Linux userspace as the first qualification target and identifies the suffix-progress theorem needed when the observer improves during learning.
+The [tentative native PBT obligation map](native-pbt-obligation-map.md) connects the intended test families to WRUH's existing bisimulation proof, AYXG's composition laws, and the observer sketch. It records x86-64 Linux userspace as the first qualification target and describes the separate suffix theorem for an improving observer.
 
 (s01-observation-and-representation-adequacy)=
 ### S01 Observation and representation adequacy
@@ -335,7 +335,7 @@ Lean targets: [S01–S04](#lean-s01-s04).
 :end-before: /-- Once a capture returns
 ```
 
-The evolving process includes the collector and its harness. The sketch derives eventual per-case faithful comparison from eventual permanent noninterference and capture fidelity. Connecting that result to T01 requires discovery and repair after arbitrary restart times or on a faithful suffix: an early false pass must not permanently retire an incorrect case. This is an integration target; the current A04 and convergence theorem remain unchanged. The sketch and spine typecheck with Lean 4.34.0; this verifies the conditional declarations, not the native or collector instances.
+The evolving process includes the collector and its harness. The exact A04 theorem remains available. For fallible observations, `case_eventually_always_correct_of_suffix` takes eventual positive soundness, true retention and two suffix progress laws. The [obligation map](native-pbt-obligation-map.md#connecting-an-improving-observer-to-convergence) gives the quantifiers, countermodel and conditional routes from calibrated attempts or summable false-pass probabilities. Concrete observer and process obligations remain open.
 
 Bruening, Zhao, and Amarasinghe's [*Transparent Dynamic Instrumentation* (VEE 2012)](https://www.burningcutlery.com/derek/docs/transparency-VEE12.pdf), available in Zotero as `TLZJ223H`, motivates this scope explicitly: application context reconstruction, shared library/resource state, and scheduling effects can affect transparency even in short executions. The deterministic sketch places replay choices in the case; correspondence of unpaired nondeterministic executions requires an explicit relation rather than matching incidental schedules. These are dimensions for the agreed bounded observer PBTs; the paper is not a proof of today's collector.
 

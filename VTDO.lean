@@ -1,3 +1,5 @@
+import Convergence.Spine
+import Convergence.ObserverSketch
 import PaperLib.Probability.Concentration.Hoeffding
 import Ayxg.Compatibility
 import Fsoa.SymbolicRelation
@@ -12,6 +14,54 @@ def symbolicStage [FPInterpretation] {H G : Ctx}
     (step : Rel (Env H)) (view : Fsoa.SymbolicView H G) :
     StageView (Env H) (Env G) :=
   StageView.ofReading step (fun h g => Subst.eval view h = g)
+
+open Heartpunk.Convergence
+open Heartpunk.Convergence.ObserverSketch
+
+set_option linter.concreteInstances false in
+/-- The two implementations can have distinct host contexts. Both are read into
+the same observation vocabulary using the existing symbolic substitutions. -/
+def symbolicObserverScope [FPInterpretation] {Case : Type} {L R Obs : Ctx}
+    (admitted : Case → Prop) (left : Fsoa.SymbolicView L Obs)
+    (right : Fsoa.SymbolicView R Obs) :
+    ObserverScope Case (Env L ⊕ Env R) (Env Obs) :=
+  ⟨admitted, Sum.elim (Subst.eval left) (Subst.eval right)⟩
+
+/-- Instantiate the existing VTDO process rather than define a second learning
+process. A model version is the existing native/capture/prediction pipeline.
+The semantic requirement is independent of the observation and calibration. -/
+def compatibilityProcess {Run Case Raw Obs : Type}
+    (scope : ObserverScope Case Raw Obs)
+    (native : Case → Raw) (required : Case → Raw → Raw → Prop)
+    (laws : ProbabilityOneLaws.{0, 0} Run)
+    (modelAt : Run → Nat → Pipeline Case Raw)
+    (discovered : Run → Nat → {x // scope.admitted x} → Prop) : Process where
+  Run := Run
+  Model := Pipeline Case Raw
+  Case := {x // scope.admitted x}
+  probability := laws
+  correct := fun m x => required x.val (m.predicted x.val) (native x.val)
+  observedCorrect := fun m x => ObservedCorrect (m.project scope.project) x.val
+  modelAt := modelAt
+  discovered := discovered
+
+/-- Calibration and adequacy discharge the original A04 premise. This lets the
+original convergence results apply with their original progress assumptions. -/
+theorem compatibilityProcess_a04 {Run Case Raw Obs : Type}
+    (scope : ObserverScope Case Raw Obs)
+    (native : Case → Raw) (required : Case → Raw → Raw → Prop)
+    (laws : ProbabilityOneLaws.{0, 0} Run)
+    (modelAt : Run → Nat → Pipeline Case Raw)
+    (discovered : Run → Nat → {x // scope.admitted x} → Prop)
+    (adequacy : ObservationAdequacy scope required)
+    (calibration : ∀ (m : Pipeline Case Raw) x, scope.admitted x →
+      CaptureFaithful (m.project scope.project) x ∧
+      Noninterfering (fun y => scope.project (native y)) (m.project scope.project) x) :
+    A04FaithfulComparison
+      (compatibilityProcess scope native required laws modelAt discovered) := by
+  intro m x
+  exact scoped_comparison_characterizes scope native m required adequacy
+    (calibration m) x.val x.property
 
 -- Request includes the agreed pre-state, instruction, and environment.
 -- Outcome includes guest-visible first exit, not just successful retirement.
@@ -36,12 +86,24 @@ structure Boundary.Covered (b : Boundary R O) : Prop where
   enters : ∀ r, ∃ s, b.entry r s
   exits : ∀ r s, b.entry r s → ∃ o, b.firstExit s o
 
-/-- Use the observed endpoint relation, then classify each witnessed exit.
-    Choose the boundary relation and classifier before collecting evidence. -/
+/-- Read the endpoints to classify an exit, but keep the concrete entry as
+the state for coverage. A successful exit from a different entry with the
+same observation cannot satisfy this entry's coverage obligation. -/
 def ofStage {S A R O : Type} (v : StageView S A)
-    (entry : R → A → Prop) (classify : A → A → O) :
+    (read : S → A) (entry : R → S → Prop) (classify : A → A → Option O) :
     Boundary R O :=
-  ⟨A, entry, fun a o => ∃ a', v.observed a a' ∧ classify a a' = o⟩
+  ⟨S, entry, fun s o => ∃ t, v.rel s t ∧ classify (read s) (read t) = some o⟩
+
+/-- Negative control: true and false project to the same observation, but
+only true can exit. The false entry still blocks coverage. -/
+theorem rejects_hidden_stall :
+    ¬ (ofStage
+      (StageView.ofReading (fun s _ : Bool => s = true) (fun (_ : Bool) (_ : Unit) => True))
+      (fun _ : Bool => ()) (fun (_ : Unit) (_ : Bool) => True)
+      (fun _ _ : Unit => some ())).Covered := by
+  intro h
+  obtain ⟨_, _, hstep, _⟩ := h.exits () false trivial
+  cases hstep
 
 def bad (left right : Boundary R O) : Set R :=
   {r | left.behavior r ≠ right.behavior r ∨
@@ -207,4 +269,6 @@ theorem pac_from_hoeffding
       linarith
 
 #print axioms pac_from_hoeffding
+#print axioms compatibilityProcess_a04
+#print axioms rejects_hidden_stall
 end VTDO

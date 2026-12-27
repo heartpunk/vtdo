@@ -9,11 +9,10 @@ observer calibration and adequacy obligations.
 
 [VTDO.lean](VTDO.lean) is a tentative sketch for comparing implementations
 through shared symbolic views. It does not replace the convergence development.
-The connection to make next is to instantiate its comparison through
-ObservationAdequacy and the existing A04 bridge. Agreement after projection is
-not by itself proof that every admitted native entry has a classified exit.
-The C.ADD example checks a toy model, not an actual Sail backend.
-
+The sketch now instantiates the existing Process with a shared symbolic observer
+and proves its A04 premise from the existing calibration and adequacy contract.
+Coverage is checked on concrete entries before projection; a Lean negative
+control rejects a hidden stalled entry. The C.ADD example is still a toy model.
 The optional Hoeffding lemma estimates the mass of a fixed open region, given
 agreement outside that region and the stated coverage assumptions. It is not
 T04's test of fresh faithful observations of a frozen candidate.
@@ -38,9 +37,7 @@ The checked configuration uses Lean 4.36.0, PaperLib revision
 `a3e4347d2b7bb56d2ce731b661b1faa28e080304`, and Mathlib revision
 `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, alongside the research workspace's
 prepared AYXG and FSOA imports. The target is intentionally local-only; it
-doesn't build or fetch the dependency stack on a clean machine.
-
-The target emits the checked module, standard Bazel Lean setup metadata, and
+does not build or fetch the dependency stack on a clean machine.
 the artifact search path for the VTDO file worker. Open `vtdo/VTDO.lean` in
 the normal Abraxas VS Code window; restart Lean if it is still using an old
 server. The file-worker selection doesn't change other files' import paths.

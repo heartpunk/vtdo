@@ -3,5 +3,6 @@ load(":defs.bzl", "vtdo_module")
 vtdo_module(
     name = "VTDO",
     src = "VTDO.lean",
+    convergence = ["//Convergence:ObserverSketch", "//Convergence:Spine"],
     visibility = ["//visibility:public"],
 )

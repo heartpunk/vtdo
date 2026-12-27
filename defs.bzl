@@ -7,6 +7,9 @@ def _vtdo_module(ctx):
     for file in ctx.files.artifacts:
         prefix, relative = file.path.split("/lib/", 1)
         roots[prefix + "/lib/" + relative.split("/", 1)[0]] = True
+    convergence = ctx.files.convergence
+    for file in convergence:
+        roots[file.path.split("/Convergence/", 1)[0]] = True
     lean_path = ":".join(sorted(roots.keys()))
 
     setup = ctx.actions.declare_file(ctx.label.name + ".setup.json")
@@ -24,7 +27,7 @@ def _vtdo_module(ctx):
     ctx.actions.run(
         executable = LEAN,
         arguments = ["--setup", setup.path, "-DwarningAsError=true", "-o", olean.path, ctx.file.src.path],
-        inputs = depset([ctx.file.src, setup] + ctx.files.artifacts),
+        inputs = depset([ctx.file.src, setup] + ctx.files.artifacts + convergence),
         outputs = [olean],
         env = {"LEAN_PATH": lean_path},
         mnemonic = "VtdoLean",
@@ -38,5 +41,6 @@ vtdo_module = rule(
     attrs = {
         "src": attr.label(allow_single_file = [".lean"], mandatory = True),
         "artifacts": attr.label(default = Label("@vtdo_prebuilt//:artifacts")),
+        "convergence": attr.label_list(),
     },
 )

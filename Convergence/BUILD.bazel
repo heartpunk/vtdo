@@ -1,0 +1,21 @@
+load("@ifrl//bazel/lean:defs.bzl", "lean_module")
+
+lean_module(
+    name = "Spine",
+    src = "Spine.lean",
+    flags = ["-DwarningAsError=true"],
+    legacy = True,
+    module_name = "Convergence.Spine",
+    package_name = "vtdo",
+    visibility = ["//visibility:public"],
+)
+
+lean_module(
+    name = "ObserverSketch",
+    src = "ObserverSketch.lean",
+    flags = ["-DwarningAsError=true"],
+    legacy = True,
+    module_name = "Convergence.ObserverSketch",
+    package_name = "vtdo",
+    visibility = ["//visibility:public"],
+)

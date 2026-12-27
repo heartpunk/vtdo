@@ -1,0 +1,7 @@
+load(":defs.bzl", "vtdo_module")
+
+vtdo_module(
+    name = "VTDO",
+    src = "VTDO.lean",
+    visibility = ["//visibility:public"],
+)

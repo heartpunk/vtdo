@@ -1,0 +1,9 @@
+module(name = "vtdo", version = "0.1.0")
+
+bazel_dep(name = "ifrl", version = "0.1.0")
+
+lean_tools = use_extension("@ifrl//bazel/lean:repositories.bzl", "lean_repositories")
+use_repo(lean_tools, "ifrl_lean_tools")
+
+prepared_lean = use_repo_rule("//:prebuilt.bzl", "prepared_lean")
+prepared_lean(name = "vtdo_prebuilt")

@@ -1,0 +1,36 @@
+load("@ifrl//bazel/lean:defs.bzl", "lean_module")
+load("@vtdo_mathlib//:imports.bzl", "IMPORTS")
+
+exports_files(["mathlib-cache.sha256"])
+
+lean_module(
+    name = "Hoeffding",
+    package_name = "PaperLib",
+    src = "@vtdo_mathlib//:PaperLib/Probability/Concentration/Hoeffding.lean",
+    external = True,
+    module_name = "PaperLib.Probability.Concentration.Hoeffding",
+    transitive_imports = True,
+    worker = True,
+    deps = IMPORTS,
+)
+
+lean_module(
+    name = "VTDO",
+    package_name = "vtdo",
+    src = "VTDO.lean",
+    external = True,
+    flags = ["-DwarningAsError=true"],
+    legacy = True,
+    module_name = "VTDO",
+    transitive_imports = True,
+    visibility = ["//visibility:public"],
+    worker = True,
+    deps = [
+        ":Hoeffding",
+        "//Convergence:ObserverSketch",
+        "//Convergence:Spine",
+        "@ayxg//Ayxg:Compatibility",
+        "@fsoa//:Fsoa.Mapping",
+        "@fsoa//:Fsoa.SymbolicRelation",
+    ],
+)

@@ -1,0 +1,15 @@
+module(
+    name = "vtdo",
+    version = "0.1.0",
+)
+
+bazel_dep(name = "ifrl", version = "0.1.0")
+bazel_dep(name = "ayxg", version = "0.1.0")
+bazel_dep(name = "fsoa", version = "0.1.0")
+
+mathlib_inputs = use_repo_rule("//:prebuilt.bzl", "mathlib_inputs")
+
+mathlib_inputs(
+    name = "vtdo_mathlib",
+    pins = "//:mathlib-cache.sha256",
+)

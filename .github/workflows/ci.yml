@@ -1,0 +1,17 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  actions:
+    uses: heartpunk/ifrl/.github/workflows/actions-audit.yml@e976728d8d315092bd9ada34cb7f0c70639ba284
+  lean:
+    uses: heartpunk/ifrl/.github/workflows/lean-baseline.yml@e976728d8d315092bd9ada34cb7f0c70639ba284
+    with:
+      baseline-ref: e976728d8d315092bd9ada34cb7f0c70639ba284

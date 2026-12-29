@@ -76,17 +76,13 @@ For replayable deterministic cases, native execution supplies the selected trans
 
 The learning object includes the extractor, composer, loader/codec, collector, and harness. The native target for an assurance tier stays fixed while those implementations improve. Expanding to a new tier adds an explicit domain/claim.
 
-The present A04 requires faithful comparison from the beginning. `eventually_comparison_faithful` already supplies a per-case faithful suffix when capture fidelity and noninterference eventually hold permanently. Integrating it into T01 requires progress assumptions that also work on a suffix.
+The exact-observer route still uses `A04FaithfulComparison` for every model and case. `EarlyFalsePass.regression` in [Spine.lean](../Convergence/Spine.lean) shows why eventual faithfulness alone cannot replace it: an initial false pass can make whole-history discovery inapplicable, even when the case stays wrong and every later verdict is accurate.
 
-For example, a faulty observer could report a false pass at revision 0, then become faithful at revision 10 while the extractor remains wrong. Current A02 only forces discovery if the case has **never** appeared correct; current A03 similarly looks back through the whole history. That early false pass disables those premises. Merely replacing A04 with eventual faithfulness would therefore leave a hole.
-
-The next convergence variant should allow discovery and repair after any restart time: a persistent error after revision 10 can be rediscovered and repaired, irrespective of the old pass. On the almost-sure event where the observer has stabilized, choose its faithful suffix; suffix discovery and repair produce a true correction, and true monotonic retention preserves it. The process need not know that stabilization time. Per-case almost-sure calibration is enough to pursue the existing casewise/countable/finite branches, with their original quantifier distinctions.
-
-Capture rejection remains separate from semantic failure or success. Progress must obtain usable observations, or another faithful route to discovering the error. This is where collector availability joins fair discovery, rather than being smuggled into extraction soundness.
+The fallible-observation route uses `VerdictAt P` to distinguish successive attempts at the same model: a usable comparison passes or fails, and a rejected or absent attempt has no verdict. `case_eventually_always_correct_of_suffix` assumes true retention, discovery and repair on any suffix, and eventual soundness of positive verdicts for each case. On a sound suffix a perpetually wrong case cannot pass; the two progress laws force a later pass, so a true correction must occur. Retention preserves it. The theorem returns the existing `T01CasewiseStabilization` for use by T02 and T02F.
 
 ## Next VTDO steps
 
-1. Formalize the suffix-compatible discovery/repair variant and prove the analogue of T01 using eventual per-case faithful comparison. Reuse the existing T02/T02F/T03 consequences once the T01 conclusion is available.
+1. Justify retention, suffix discovery and repair, and eventual positive soundness for an actual learning process.
 2. Instantiate one x86-64 Linux userspace `Case` and observation contract, starting with the native instruction/pair lane. Make the native reference, admissibility, rejection, and state/label representation explicit; use the resulting types to expose missing features.
 3. Connect that case to the canonical native relation and B03/B04, then reuse WRUH's extraction theorem. Add C1/C2 instances where Python evaluation or composed artifacts cross the proof boundary.
 4. Add the bounded DynamoRIO path/observer cases under the same contract. Record seeds/replays, revisions, domain extensions, and counterexamples against the IDs above so repairs can improve the whole ecology.

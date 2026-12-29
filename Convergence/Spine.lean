@@ -152,6 +152,104 @@ theorem case_eventually_always_correct
       (P.probability.and_events (hA02 x) (hA03 x))
 -- END T01
 
+/-! ## T01 with fallible observations of the current model -/
+
+/-- Outcome for this run, time and case. Only a usable comparison has a Boolean
+verdict. An absent or rejected attempt gives none. -/
+abbrev VerdictAt (P : Process) := P.Run → Nat → P.Case → Option Bool
+
+/-- Only positive verdicts need eventually be sound. The cutoff is local to
+the case and run and need not be available to the process. -/
+def EventualPositiveSoundness (P : Process) (v : VerdictAt P) : Prop :=
+  ∀ x, P.probability.AlmostSure (fun ω =>
+    ∃ s, ∀ n, s ≤ n → v ω n x = some true → P.correct (P.modelAt ω n) x)
+
+/-- Persistent true error without a pass on a suffix requires discovery on
+that suffix. A correct case need never be tested again. -/
+def SuffixDiscovery (P : Process) (v : VerdictAt P) : Prop :=
+  ∀ x, P.probability.AlmostSure (fun ω =>
+    ∀ s, (∀ n, s ≤ n → ¬ P.correct (P.modelAt ω n) x ∧ v ω n x ≠ some true) →
+      ∃ d, s ≤ d ∧ P.discovered ω d x)
+
+/-- A discovery with uninterrupted error and no pass since s requires a
+later positive verdict. This includes an availability obligation. -/
+def SuffixRepair (P : Process) (v : VerdictAt P) : Prop :=
+  ∀ x, P.probability.AlmostSure (fun ω =>
+    ∀ s d, s ≤ d → P.discovered ω d x →
+      (∀ n, s ≤ n → n ≤ d → ¬ P.correct (P.modelAt ω n) x ∧ v ω n x ≠ some true) →
+      ∃ n, d < n ∧ v ω n x = some true)
+
+/-- Choose the sound suffix inside the common event. If truth never holds
+there, discovery and repair give a pass there, contradicting soundness. -/
+theorem case_eventually_always_correct_of_suffix
+    (P : Process) (v : VerdictAt P)
+    (retain : A01MonotonicRetention P)
+    (discover : SuffixDiscovery P v) (repair : SuffixRepair P v)
+    (sound : EventualPositiveSoundness P v) : T01CasewiseStabilization P := by
+  intro x
+  refine P.probability.monotone ?_ (P.probability.and_events retain
+    (P.probability.and_events (discover x) (P.probability.and_events (repair x) (sound x))))
+  rintro ω ⟨hr, hd, hp, s, hs⟩
+  by_cases h : ∃ n, s ≤ n ∧ P.correct (P.modelAt ω n) x
+  · obtain ⟨n, _, hn⟩ := h
+    exact eventuallyCorrect_of_correct_at P hr hn
+  · have bad : ∀ n, s ≤ n → ¬ P.correct (P.modelAt ω n) x ∧ v ω n x ≠ some true := by
+      intro n hn
+      have wrong : ¬ P.correct (P.modelAt ω n) x := fun ht => h ⟨n, hn, ht⟩
+      exact ⟨wrong, fun hv => wrong (hs n hn hv)⟩
+    obtain ⟨d, hsd, found⟩ := hd s bad
+    obtain ⟨n, hdn, pass⟩ := hp s d hsd found (fun i hi _ => bad i hi)
+    exact ((bad n (Nat.le_trans hsd (Nat.le_of_lt hdn))).2 pass).elim
+
+namespace EarlyFalsePass
+
+/-- Both versions are wrong. Only the initial version passes. -/
+def process : Process where
+  Run := Unit
+  Model := Bool
+  Case := Unit
+  probability := {
+    AlmostSure := fun p => p ()
+    monotone := fun h hp => h () hp
+    and_events := fun hp hq => ⟨hp, hq⟩
+    countable_intersection := fun _ h => h
+    finite_list_intersection := fun _ _ h => h }
+  correct := fun _ _ => False
+  observedCorrect := fun m _ => m = true
+  modelAt := fun _ n => n == 0
+  discovered := fun _ _ _ => False
+
+def verdict : VerdictAt process := fun ω n _ => some (process.modelAt ω n)
+
+/-- Whole-history progress is insufficient even with total observations
+agreeing with the old observer and exact comparison from step one. -/
+theorem regression :
+    (∀ ω n x, verdict ω n x = some true ↔ process.observedCorrect (process.modelAt ω n) x) ∧
+    (∀ ω n x, 1 ≤ n → (process.observedCorrect (process.modelAt ω n) x ↔
+      process.correct (process.modelAt ω n) x)) ∧
+    A01MonotonicRetention process ∧ A02FairDiscovery process ∧ A03EventualRepair process ∧
+    EventualPositiveSoundness process verdict ∧ ¬ T01CasewiseStabilization process := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro ω n x
+    exact Option.some.injEq _ _ |>.to_iff
+  · intro ω n x hn
+    simp [process, Nat.ne_of_gt hn]
+  · exact fun _ _ h => h
+  · exact fun _ never => (never 0 rfl).elim
+  · exact fun _ _ found => found.elim
+  · intro x
+    refine ⟨1, ?_⟩
+    intro n hn
+    simp [verdict, process, Nat.ne_of_gt hn]
+  · intro stable
+    obtain ⟨_, tail⟩ := stable ()
+    exact tail 0
+
+end EarlyFalsePass
+
+#print axioms case_eventually_always_correct_of_suffix
+#print axioms EarlyFalsePass.regression
+
 /-! ## T02: countable pointwise convergence -/
 
 /-- A concrete enumeration used to express countability without a library

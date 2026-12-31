@@ -1,6 +1,7 @@
 name: CI
 on:
   pull_request:
+  merge_group:
   push:
     branches: [main]
   workflow_dispatch:
@@ -10,8 +11,19 @@ permissions:
 
 jobs:
   actions:
-    uses: heartpunk/ifrl/.github/workflows/actions-audit.yml@e976728d8d315092bd9ada34cb7f0c70639ba284
+    uses: heartpunk/ifrl/.github/workflows/actions-audit.yml@5f67049576962b25e664515a1b1db4b8dc6eeb24
   lean:
-    uses: heartpunk/ifrl/.github/workflows/lean-baseline.yml@e976728d8d315092bd9ada34cb7f0c70639ba284
+    uses: heartpunk/ifrl/.github/workflows/lean-baseline.yml@5f67049576962b25e664515a1b1db4b8dc6eeb24
     with:
-      baseline-ref: e976728d8d315092bd9ada34cb7f0c70639ba284
+      baseline-ref: 5f67049576962b25e664515a1b1db4b8dc6eeb24
+      nix-shell: ".#ci"
+      bazel: true
+    secrets:
+      BUILDBUDDY_API_KEY: >-
+        ${{ github.repository == 'heartpunk/vtdo' && github.event.repository.id == 1442553807 &&
+            github.event.repository.owner.id == 114833 && github.actor && github.actor != 'dependabot[bot]' &&
+            ((github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+             (github.event_name == 'pull_request' && github.event.pull_request.head.repo.id == github.event.repository.id &&
+              github.event.pull_request.head.repo.full_name == github.repository &&
+              github.event.pull_request.user.login && github.event.pull_request.user.login != 'dependabot[bot]')) &&
+            vars.IFRL_BUILDBUDDY_MODE != 'local' && secrets.BUILDBUDDY_API_KEY || '' }}

@@ -1,1 +1,10 @@
 /_build/
+
+# Local Bazel outputs and private diagnostics.
+/bazel-*
+/.ifrl-ci/
+/ci-reports/
+bazel-remote-grpc.log
+execution_log.binpb.zst
+ifrl-profile.json.gz
+ifrl-bazel.*/

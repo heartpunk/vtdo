@@ -1,0 +1,19 @@
+load("@ifrl//bazel/lean:lean_checks.bzl", "lean_check_test")
+
+# Both standalone files import only Std. Check each once without Mathlib.
+[
+    lean_check_test(
+        name = src.split("/")[-1][:-5] + "_test",
+        artifacts = [],
+        check_args = [
+            "-DwarningAsError=true",
+            src,
+        ],
+        data = [src],
+        forbid_sorry_axiom = True,
+    )
+    for src in glob(
+        ["Convergence/*.lean"],
+        allow_empty = False,
+    )
+]
